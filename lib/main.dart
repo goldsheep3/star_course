@@ -9,8 +9,20 @@ class MainApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: CourseGridPage(),
+    return MaterialApp(
+      title: "星课程·课程表",
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: Colors.indigo),
+      ),
+      darkTheme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: Colors.indigo,
+          brightness: Brightness.dark
+        ),
+      ),
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      supportedLocales: const [Locale('zh', 'CN'), Locale('en')],
+      home: const CourseGridPage()
     );
   }
 }
@@ -20,6 +32,9 @@ class CourseGridPage extends StatelessWidget {
 
   static const int rowCount = 12;
   static const int columnCount = 7;
+  static const List<String> weekDays = [
+    "周一", "周二", "周三", "周四", "周五", "周六", "周日"
+  ];
   
   @override
   Widget build(BuildContext context) {
@@ -28,21 +43,42 @@ class CourseGridPage extends StatelessWidget {
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(12),
         child: Column(
-          children: List.generate(rowCount, (rowIndex) {
-            return Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: List.generate(columnCount, (columnIndex) {
-                  return Expanded(
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      child: _CourseCell(row: rowIndex, column: columnIndex)
-                    )
-                  );
-                })
-              )
-            );
-          })
+          children: [
+            Row(
+              children: [
+                const SizedBox(width: 32),
+                ...weekDays.map((day) => Expanded(
+                  child: Center(child: Text(day, style: Theme.of(context).textTheme.labelMedium))
+                ))
+              ]
+            ),
+            ...List.generate(rowCount, (rowIndex) {
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 32,
+                      child: Center(
+                        child: Text(
+                          "${rowIndex + 1}",
+                          style: Theme.of(context).textTheme.labelSmall
+                        )
+                      )
+                    ),
+                    ...List.generate(columnCount, (columnIndex) {
+                      return Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: _CourseCell(row: rowIndex, column: columnIndex)
+                        )
+                      );
+                    })
+                  ]
+                )
+              );
+            })
+          ]
         )
       )
     );
