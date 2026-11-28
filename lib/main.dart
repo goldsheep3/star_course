@@ -51,120 +51,40 @@ class CourseGridPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
     return Scaffold(
       appBar: AppBar(title: const Text('星课程·课程表')),
-      body: SingleChildScrollView(
-        padding: const EdgeInsets.all(12),
+      body: Padding(
+        padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
         child: LayoutBuilder(
           builder: (context, constraints) {
             // 几何推导：节次列宽 = 格子宽的一半，表头高 = 格子高的一半
             final double cellW = constraints.maxWidth / (dayCount + 0.5);
             final double gutterW = cellW / 2;
             const double headerH = cellHeight / 2;
-            final double totalH = headerH + sectionCount * cellHeight;
-
-            return SizedBox(
-              width: constraints.maxWidth,
-              height: totalH,
-              child: Stack(
-                children: [
-                  // 底层：整张网格线
-                  Positioned.fill(
-                    child: CustomPaint(
-                      painter: _GridPainter(
-                        courses: demoCourses,
-                        dayCount: dayCount,
-                        sectionCount: sectionCount,
-                        cellW: cellW,
-                        cellH: cellHeight,
-                        gutterW: gutterW,
-                        headerH: headerH,
-                        lineColor: colorScheme.outlineVariant,
-                      ),
-                    ),
-                  ),
-
-                  // 表头
-                  ...List.generate(dayCount, (d) {
-                    return Positioned(
-                      left: gutterW + d * cellW,
-                      top: 0,
-                      width: cellW,
-                      height: headerH,
-                      child: Center(
-                        child: Text(
-                          weekDays[d],
-                          style: Theme.of(context).textTheme.labelMedium,
-                        ),
-                      ),
-                    );
-                  }),
-
-                  // 左侧节次编号
-                  ...List.generate(sectionCount, (s) {
-                    return Positioned(
-                      left: 0,
-                      top: headerH + s * cellHeight,
-                      width: gutterW,
-                      height: cellHeight,
-                      child: Center(
-                        child: Text(
-                          '${s + 1}',
-                          style: Theme.of(context).textTheme.labelSmall,
-                        ),
-                      ),
-                    );
-                  }),
-
-                  // 课程卡片：跨节课程自然成为长圆角块
-                  ...demoCourses.map((course) {
-                    final rect = Rect.fromLTWH(
-                      gutterW + course.day * cellW,
-                      headerH + course.startSection * cellHeight,
-                      cellW,
-                      course.sectionCount * cellHeight,
-                    ).deflate(cardInset);
-
-                    final colors = _courseColors(colorScheme);
-                    final bg = colors[course.colorIndex % colors.length];
-
-                    return Positioned.fromRect(
-                      rect: rect,
-                      child: Container(
-                        padding: const EdgeInsets.all(5),
-                        decoration: BoxDecoration(
-                          color: bg,
-                          borderRadius: BorderRadius.circular(radius),
-                        ),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              course.name,
-                              maxLines: 3,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .labelSmall
-                                  ?.copyWith(fontWeight: FontWeight.w700),
-                            ),
-                            const Spacer(),
-                            Text(
-                              course.room,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: Theme.of(context).textTheme.labelSmall,
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }),
-                ],
-              ),
+            
+            return Column(
+              children: [
+                // 固定表头
+                SizedBox(
+                  height: headerH,
+                  child: _WeekHeader(
+                    cellW: cellW,
+                    gutterW: gutterW,
+                    weekDays: weekDays
+                  )
+                ),
+                Expanded(
+                  child: SingleChildScrollView(
+                    child: _GridBody(
+                      courses: demoCourses,
+                      cellW: cellW,
+                      gutterW: gutterW
+                    )
+                  )
+                )
+              ]
             );
+
           },
         ),
       ),
@@ -178,6 +98,142 @@ class CourseGridPage extends StatelessWidget {
         cs.tertiaryContainer,
         cs.errorContainer,
       ];
+}
+
+/// 固定表头：左侧留出节次列宽的空位，保证与下方列对齐
+class _WeekHeader extends StatelessWidget {
+  final double cellW;
+  final double gutterW;
+  final List<String> weekDays;
+
+  const _WeekHeader({
+    required this.cellW,
+    required this.gutterW,
+    required this.weekDays,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        SizedBox(width: gutterW),
+        ...weekDays.map(
+          (day) => SizedBox(
+            width: cellW,
+            child: Center(
+              child: Text(day, style: Theme.of(context).textTheme.labelMedium),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// 滚动主体：网格线 + 节次编号 + 课程卡片
+class _GridBody extends StatelessWidget {
+  final List<Course> courses;
+  final double cellW;
+  final double gutterW;
+
+  const _GridBody({
+    required this.courses,
+    required this.cellW,
+    required this.gutterW,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final colorScheme = Theme.of(context).colorScheme;
+    final double totalH = CourseGridPage.sectionCount * CourseGridPage.cellHeight;
+
+    return SizedBox(
+      height: totalH,
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: CustomPaint(
+              painter: _GridPainter(
+                courses: courses,
+                dayCount: CourseGridPage.dayCount,
+                sectionCount: CourseGridPage.sectionCount,
+                cellW: cellW,
+                cellH: CourseGridPage.cellHeight,
+                gutterW: gutterW,
+                headerH: 0, // 表头已移出，网格从 y=0 开始
+                lineColor: colorScheme.outlineVariant,
+              ),
+            ),
+          ),
+          // 节次编号：top 不再偏移 headerH
+          ...List.generate(CourseGridPage.sectionCount, (s) {
+            return Positioned(
+              left: 0,
+              top: s * CourseGridPage.cellHeight,
+              width: gutterW,
+              height: CourseGridPage.cellHeight,
+              child: Center(
+                child: Text(
+                  '${s + 1}',
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ),
+            );
+          }),
+          // 课程卡片：同样去掉 headerH 偏移
+          ...courses.map((course) {
+            final rect = Rect.fromLTWH(
+              gutterW + course.day * cellW,
+              course.startSection * CourseGridPage.cellHeight,
+              cellW,
+              course.sectionCount * CourseGridPage.cellHeight,
+            ).deflate(CourseGridPage.cardInset);
+
+            final colors = [
+              colorScheme.primaryContainer,
+              colorScheme.secondaryContainer,
+              colorScheme.tertiaryContainer,
+              colorScheme.errorContainer,
+            ];
+            final bg = colors[course.colorIndex % colors.length];
+
+            return Positioned.fromRect(
+              rect: rect,
+              child: Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(
+                  color: bg,
+                  borderRadius:
+                      BorderRadius.circular(CourseGridPage.radius),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      course.name,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context)
+                          .textTheme
+                          .labelSmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const Spacer(),
+                    Text(
+                      course.room,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.labelSmall,
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }),
+        ],
+      ),
+    );
+  }
 }
 
 // 课程数据模型
@@ -239,25 +295,26 @@ class _GridPainter extends CustomPainter {
     final gridBottom = headerH + sectionCount * cellH;
     final gridRight = gutterW + dayCount * cellW;
 
-    // 横线：按天分段，仅被跨节课程内部覆盖的段跳过；
-    // 课程顶边、底边所在的横线保留，保证卡片贴着封闭单元格
+    // 横线
     for (int b = 0; b <= sectionCount; b++) {
       final y = gridTop + b * cellH;
       for (int d = 0; d < dayCount; d++) {
+        // 跳过被课程覆盖的横线段
         if (_hLineBlocked(d, b)) { continue; }
         final x1 = gutterW + d * cellW;
         canvas.drawLine(Offset(x1, y), Offset(x1 + cellW, y), paint);
       }
     }
 
-    // 竖线：全部完整绘制，不做任何断开
+    // 竖线
     for (int i = 0; i <= dayCount; i++) {
       final x = gutterW + i * cellW;
       canvas.drawLine(Offset(x, gridTop), Offset(x, gridBottom), paint);
     }
 
-    // 表头底线与节次列右边界
-    canvas.drawLine(Offset(0, gridTop), Offset(gridRight, gridTop), paint);
+    // 网格顶边线
+    canvas.drawLine(Offset(gutterW, gridTop), Offset(gridRight, gridTop), paint);
+    // 节次列右边界
     canvas.drawLine(Offset(gutterW, 0), Offset(gutterW, gridBottom), paint);
   }
 
