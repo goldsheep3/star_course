@@ -27,9 +27,14 @@ class MainApp extends StatelessWidget {
   }
 }
 
-class CourseGridPage extends StatelessWidget {
+class CourseGridPage extends StatefulWidget {
   const CourseGridPage({super.key});
 
+  @override
+  State<CourseGridPage> createState() => _CourseGridPageState();
+}
+
+class _CourseGridPageState extends State<CourseGridPage> {
   static const int sectionCount = 12;  // 默认的行数
   static const int dayCount = 7;  // 列数
   static const double cellHeight = 72;  // Cell 高度
@@ -41,7 +46,11 @@ class CourseGridPage extends StatelessWidget {
   ];
 
   // 临时演示数据：含跨节课程
-  static const List<Course> demoCourses = [
+  static const int totalWeeks = 20;
+  int _currentWeek = 13;
+
+  // 演示数据：后续给 Course 加 weeks 字段后按周过滤
+  static const List<Course> _allCourses = [
     Course(name: '高等数学', room: 'A101', day: 0, startSection: 0, sectionCount: 2, colorIndex: 0),
     Course(name: '大学英语', room: 'B203', day: 1, startSection: 2, colorIndex: 1),
     Course(name: '数据结构', room: 'C305', day: 2, startSection: 4, sectionCount: 3, colorIndex: 2),
@@ -49,10 +58,35 @@ class CourseGridPage extends StatelessWidget {
     Course(name: '操作系统', room: 'A402', day: 3, startSection: 8, sectionCount: 2, colorIndex: 0),
   ];
 
+  void _changeWeek(int delta) {
+    final next = _currentWeek + delta;
+    if (next < 1 || next > totalWeeks) return;
+    setState(() => _currentWeek = next);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('星课程·课程表')),
+      appBar: AppBar(
+        title: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 200),
+          child: Text(
+            '星课程·第$_currentWeek周',
+            // key 随周次变化，AnimatedSwitcher 才识别为换了 child 并播放过渡
+            key: ValueKey(_currentWeek),
+          ),
+        ),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.chevron_left),
+            onPressed: _currentWeek > 1 ? () => _changeWeek(-1) : null,
+          ),
+          IconButton(
+            icon: const Icon(Icons.chevron_right),
+            onPressed: _currentWeek < totalWeeks ? () => _changeWeek(1) : null,
+          ),
+        ],
+      ),
       body: Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
         child: LayoutBuilder(
@@ -76,7 +110,7 @@ class CourseGridPage extends StatelessWidget {
                 Expanded(
                   child: SingleChildScrollView(
                     child: _GridBody(
-                      courses: demoCourses,
+                      courses: _allCourses,
                       cellW: cellW,
                       gutterW: gutterW
                     )
@@ -90,14 +124,6 @@ class CourseGridPage extends StatelessWidget {
       ),
     );
   }
-
-  /// 课程配色
-  List<Color> _courseColors(ColorScheme cs) => [
-        cs.primaryContainer,
-        cs.secondaryContainer,
-        cs.tertiaryContainer,
-        cs.errorContainer,
-      ];
 }
 
 /// 固定表头：左侧留出节次列宽的空位，保证与下方列对齐
@@ -145,7 +171,7 @@ class _GridBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final double totalH = CourseGridPage.sectionCount * CourseGridPage.cellHeight;
+    final double totalH = _CourseGridPageState.sectionCount * _CourseGridPageState.cellHeight;
 
     return SizedBox(
       height: totalH,
@@ -155,10 +181,10 @@ class _GridBody extends StatelessWidget {
             child: CustomPaint(
               painter: _GridPainter(
                 courses: courses,
-                dayCount: CourseGridPage.dayCount,
-                sectionCount: CourseGridPage.sectionCount,
+                dayCount: _CourseGridPageState.dayCount,
+                sectionCount: _CourseGridPageState.sectionCount,
                 cellW: cellW,
-                cellH: CourseGridPage.cellHeight,
+                cellH: _CourseGridPageState.cellHeight,
                 gutterW: gutterW,
                 headerH: 0, // 表头已移出，网格从 y=0 开始
                 lineColor: colorScheme.outlineVariant,
@@ -166,12 +192,12 @@ class _GridBody extends StatelessWidget {
             ),
           ),
           // 节次编号：top 不再偏移 headerH
-          ...List.generate(CourseGridPage.sectionCount, (s) {
+          ...List.generate(_CourseGridPageState.sectionCount, (s) {
             return Positioned(
               left: 0,
-              top: s * CourseGridPage.cellHeight,
+              top: s * _CourseGridPageState.cellHeight,
               width: gutterW,
-              height: CourseGridPage.cellHeight,
+              height: _CourseGridPageState.cellHeight,
               child: Center(
                 child: Text(
                   '${s + 1}',
@@ -184,10 +210,10 @@ class _GridBody extends StatelessWidget {
           ...courses.map((course) {
             final rect = Rect.fromLTWH(
               gutterW + course.day * cellW,
-              course.startSection * CourseGridPage.cellHeight,
+              course.startSection * _CourseGridPageState.cellHeight,
               cellW,
-              course.sectionCount * CourseGridPage.cellHeight,
-            ).deflate(CourseGridPage.cardInset);
+              course.sectionCount * _CourseGridPageState.cellHeight,
+            ).deflate(_CourseGridPageState.cardInset);
 
             final colors = [
               colorScheme.primaryContainer,
@@ -204,7 +230,7 @@ class _GridBody extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: bg,
                   borderRadius:
-                      BorderRadius.circular(CourseGridPage.radius),
+                      BorderRadius.circular(_CourseGridPageState.radius),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
