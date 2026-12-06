@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -50,12 +51,51 @@ class _CourseGridPageState extends State<CourseGridPage> {
   int _currentWeek = 13;
 
   // 演示数据：后续给 Course 加 weeks 字段后按周过滤
-  static const List<Course> _allCourses = [
-    Course(name: '高等数学', room: 'A101', day: 0, startSection: 0, sectionCount: 2, colorIndex: 0),
-    Course(name: '大学英语', room: 'B203', day: 1, startSection: 2, colorIndex: 1),
-    Course(name: '数据结构', room: 'C305', day: 2, startSection: 4, sectionCount: 3, colorIndex: 2),
-    Course(name: '体育', room: '操场', day: 4, startSection: 6, sectionCount: 2, colorIndex: 3),
-    Course(name: '操作系统', room: 'A402', day: 3, startSection: 8, sectionCount: 2, colorIndex: 0),
+  static final List<Course> _allCourses = [
+    Course(name: "系统仿真与调试软件应用", location: "西区守正楼(1教)419", teacher: "刘彦忠", 
+           day: 0, weeks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 1, sectionCount: 2),
+    Course(name: "数据库原理", location: "西区守正楼(1教)122", teacher: "马卉宇", 
+           day: 0, weeks: [5,6,7,8,9,10,11,12,13,14,15,16], startSection: 3, sectionCount: 2),
+    Course(name: "软件工程", location: "西区守正楼(1教)419", teacher: "杜鹃",
+           day: 0, weeks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 5, sectionCount: 2),
+    Course(name: "程序设计基础", location: "西区守正楼(1教)419", teacher: "王崇",
+           day: 0, weeks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 7, sectionCount: 2),
+    Course(name: "程序设计基础", location: "西区守正楼(1教)419", teacher: "王崇",
+           day: 1, weeks: [1,2,3,4], startSection: 3, sectionCount: 2),
+    Course(name: "中国近现代史纲要", location: "西区守正楼(1教)523", teacher: "姜玲玲",
+           day: 1, weeks: [5,6,7,8,9,10,11], startSection: 3, sectionCount: 2),
+    Course(name: "离散数学", location: "西区守正楼(1教)422", teacher: "韩金库",
+           day: 1, weeks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 5, sectionCount: 2),
+    Course(name: "数据结构与算法", location: "西区守正楼(1教)420", teacher: "黄德海",
+           day: 1, weeks: [1,2,3,4,5,6,7,8], startSection: 7, sectionCount: 2),
+    Course(name: "数据结构与算法", location: "西二区博才楼(6教)427", teacher: "黄德海",
+           day: 1, weeks: [13,14,15,16], startSection: 9, sectionCount: 2),
+    Course(name: "数据结构与算法", location: "西区守正楼(1教)419", teacher: "黄德海",
+           day: 2, weeks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 1, sectionCount: 2),
+    Course(name: "Java程序设计", location: "西区守正楼(1教)420", teacher: "王军",
+           day: 2, weeks: [1,2,3,4], startSection: 3, sectionCount: 2),
+    Course(name: "数据库原理", location: "西区守正楼(1教)420", teacher: "马卉宇",
+           day: 2, weeks: [5,6,7,8,9,10,11,12], startSection: 3, sectionCount: 2),
+    Course(name: "数据库原理", location: "西二区博才楼(6教)608", teacher: "马卉宇",
+           day: 2, weeks: [13,14,15,16,17], startSection: 3, sectionCount: 2),
+    Course(name: "程序设计基础综合课程设计", location: "", teacher: "王崇",
+           day: 2, weeks: [17,18], startSection: 7, sectionCount: 1),
+    Course(name: "Linux系统及应用", location: "西区守正楼(1教)419", teacher: "姜翠霞",
+           day: 3, weeks: [1,2,3,4,5,6,7,8,9,10,11,12], startSection: 1, sectionCount: 2),
+    Course(name: "Linux系统及应用", location: "西二区博才楼(6教)427", teacher: "姜翠霞",
+           day: 3, weeks: [13,14,15,16], startSection: 0, sectionCount: 3),
+    Course(name: "专业英语", location: "西区守正楼(1教)414", teacher: "杜鹃",
+           day: 3, weeks: [1,2,3,4,5,6,7,8,9,10,11,12], startSection: 3, sectionCount: 2),
+    Course(name: "Java程序设计", location: "西区守正楼(1教)420", teacher: "王军",
+           day: 3, weeks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 5, sectionCount: 2),
+    Course(name: "中国近现代史纲要", location: "西区守正楼(1教)414", teacher: "姜玲玲",
+           day: 3, weeks: [4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 7, sectionCount: 2),
+    Course(name: "大学生创新创业导论", location: "西区守正楼(1教)J203", teacher: "程伟东",
+           day: 4, weeks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 5, sectionCount: 2),
+    Course(name: "程序设计基础", location: "西二区博才楼(6教)427", teacher: "王崇",
+           day: 4, weeks: [5,6,7,8,9,10,11,12,13,14,15,16], startSection: 7, sectionCount: 2),
+    Course(name: "Java程序设计", location: "西二区博才楼(6教)427", teacher: "王军",
+           day: 5, weeks: [9,10,11,12,13,14,15,16], startSection: 5, sectionCount: 2),
   ];
 
   void _changeWeek(int delta) {
@@ -110,7 +150,7 @@ class _CourseGridPageState extends State<CourseGridPage> {
                 Expanded(
                   child: SingleChildScrollView(
                     child: _GridBody(
-                      courses: _allCourses,
+                      courses: _allCourses.where((c) => c.weeks.contains(_currentWeek)).toList(),
                       cellW: cellW,
                       gutterW: gutterW
                     )
@@ -171,6 +211,12 @@ class _GridBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
+    final colors = [
+      colorScheme.primaryContainer,
+      colorScheme.secondaryContainer,
+      colorScheme.tertiaryContainer,
+      colorScheme.errorContainer,
+    ];
     final double totalH = _CourseGridPageState.sectionCount * _CourseGridPageState.cellHeight;
 
     return SizedBox(
@@ -209,19 +255,13 @@ class _GridBody extends StatelessWidget {
           // 课程卡片：同样去掉 headerH 偏移
           ...courses.map((course) {
             final rect = Rect.fromLTWH(
-              gutterW + course.day * cellW,
-              course.startSection * _CourseGridPageState.cellHeight,
+              gutterW + course.colIndex * cellW,
+              course.rowIndex * _CourseGridPageState.cellHeight,
               cellW,
               course.sectionCount * _CourseGridPageState.cellHeight,
             ).deflate(_CourseGridPageState.cardInset);
 
-            final colors = [
-              colorScheme.primaryContainer,
-              colorScheme.secondaryContainer,
-              colorScheme.tertiaryContainer,
-              colorScheme.errorContainer,
-            ];
-            final bg = colors[course.colorIndex % colors.length];
+            final bg = colors[course.name.hashCode % colors.length];
 
             return Positioned.fromRect(
               rect: rect,
@@ -246,7 +286,7 @@ class _GridBody extends StatelessWidget {
                     ),
                     const Spacer(),
                     Text(
-                      course.room,
+                      course.location,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: Theme.of(context).textTheme.labelSmall,
@@ -264,21 +304,34 @@ class _GridBody extends StatelessWidget {
 
 // 课程数据模型
 class Course {
-  final String name;  // 课程名
-  final String room;  // 课程所在教室
-  final int day;  // 课程列，0-6对应 MON~SUN  // 这里能不能改成 0-6对应SUN~SAT？然后考虑支持SUN/MON 可选作为第一天，但这个不在课设里面做
-  final int startSection;  // 起始节次，0开始
-  final int sectionCount;  // 持续节数，默认为1
-  final int colorIndex;  // 配色索引
+  final String cid;         // 课程唯一标识符
+  final String name;        // 课程名
+  final String teacher;     // 任课教师
+  final String location;    // 课程所在教室
+  final int day;            // 课程列，1-7对应 MON~SUN
+  final List<int> weeks;    // 课程周次列表，1开始
+  final int startSection;   // 起始节次，1开始
+  final int sectionCount;   // 持续节数，默认为1
 
-  const Course({
+  Course({
     required this.name,
-    required this.room,
+    required this.location,
+    required this.teacher,
     required this.day,
+    required this.weeks,
     required this.startSection,
     this.sectionCount = 1,
-    this.colorIndex = 0,
-  });
+    String? cid,
+  }) : cid = cid ?? _generateCid();
+
+  int get colIndex => day - 1;  // 课程所在列索引，0开始
+  int get rowIndex => startSection - 1;  // 课程所在行索引，0开始
+  int get endSection => startSection + sectionCount - 1;  // 课程结束节次，1开始
+
+  static String _generateCid() {
+    final random = Random();
+    return List.generate(6, (_) => random.nextInt(16).toRadixString(16)).join();
+  }
 }
 
 class _GridPainter extends CustomPainter {
@@ -302,9 +355,9 @@ class _GridPainter extends CustomPainter {
   /// 第 b 条横边界（第 b-1 节与第 b 节之间）是否落在某天某课程内部
   bool _hLineBlocked(int day, int boundary) {
     for (final c in courses) {
-      if (c.day == day &&
+      if (c.colIndex == day &&
           boundary > c.startSection &&
-          boundary < c.startSection + c.sectionCount) {
+          boundary < c.endSection) {
         return true;
       }
     }
