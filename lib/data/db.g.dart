@@ -1,0 +1,1290 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'db.dart';
+
+// ignore_for_file: type=lint
+class $CoursesTable extends Courses with TableInfo<$CoursesTable, CourseRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CoursesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _teacherMeta = const VerificationMeta(
+    'teacher',
+  );
+  @override
+  late final GeneratedColumn<String> teacher = GeneratedColumn<String>(
+    'teacher',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _locationMeta = const VerificationMeta(
+    'location',
+  );
+  @override
+  late final GeneratedColumn<String> location = GeneratedColumn<String>(
+    'location',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(''),
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  @override
+  late final GeneratedColumn<int> day = GeneratedColumn<int>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _startSectionMeta = const VerificationMeta(
+    'startSection',
+  );
+  @override
+  late final GeneratedColumn<int> startSection = GeneratedColumn<int>(
+    'start_section',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sectionCountMeta = const VerificationMeta(
+    'sectionCount',
+  );
+  @override
+  late final GeneratedColumn<int> sectionCount = GeneratedColumn<int>(
+    'section_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    teacher,
+    location,
+    day,
+    startSection,
+    sectionCount,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'courses';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CourseRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('teacher')) {
+      context.handle(
+        _teacherMeta,
+        teacher.isAcceptableOrUnknown(data['teacher']!, _teacherMeta),
+      );
+    }
+    if (data.containsKey('location')) {
+      context.handle(
+        _locationMeta,
+        location.isAcceptableOrUnknown(data['location']!, _locationMeta),
+      );
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    if (data.containsKey('start_section')) {
+      context.handle(
+        _startSectionMeta,
+        startSection.isAcceptableOrUnknown(
+          data['start_section']!,
+          _startSectionMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startSectionMeta);
+    }
+    if (data.containsKey('section_count')) {
+      context.handle(
+        _sectionCountMeta,
+        sectionCount.isAcceptableOrUnknown(
+          data['section_count']!,
+          _sectionCountMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  CourseRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CourseRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      teacher: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}teacher'],
+      )!,
+      location: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}location'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}day'],
+      )!,
+      startSection: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}start_section'],
+      )!,
+      sectionCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}section_count'],
+      )!,
+    );
+  }
+
+  @override
+  $CoursesTable createAlias(String alias) {
+    return $CoursesTable(attachedDatabase, alias);
+  }
+}
+
+class CourseRow extends DataClass implements Insertable<CourseRow> {
+  final int id;
+  final String name;
+  final String teacher;
+  final String location;
+  final int day;
+  final int startSection;
+  final int sectionCount;
+  const CourseRow({
+    required this.id,
+    required this.name,
+    required this.teacher,
+    required this.location,
+    required this.day,
+    required this.startSection,
+    required this.sectionCount,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    map['teacher'] = Variable<String>(teacher);
+    map['location'] = Variable<String>(location);
+    map['day'] = Variable<int>(day);
+    map['start_section'] = Variable<int>(startSection);
+    map['section_count'] = Variable<int>(sectionCount);
+    return map;
+  }
+
+  CoursesCompanion toCompanion(bool nullToAbsent) {
+    return CoursesCompanion(
+      id: Value(id),
+      name: Value(name),
+      teacher: Value(teacher),
+      location: Value(location),
+      day: Value(day),
+      startSection: Value(startSection),
+      sectionCount: Value(sectionCount),
+    );
+  }
+
+  factory CourseRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CourseRow(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      teacher: serializer.fromJson<String>(json['teacher']),
+      location: serializer.fromJson<String>(json['location']),
+      day: serializer.fromJson<int>(json['day']),
+      startSection: serializer.fromJson<int>(json['startSection']),
+      sectionCount: serializer.fromJson<int>(json['sectionCount']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+      'teacher': serializer.toJson<String>(teacher),
+      'location': serializer.toJson<String>(location),
+      'day': serializer.toJson<int>(day),
+      'startSection': serializer.toJson<int>(startSection),
+      'sectionCount': serializer.toJson<int>(sectionCount),
+    };
+  }
+
+  CourseRow copyWith({
+    int? id,
+    String? name,
+    String? teacher,
+    String? location,
+    int? day,
+    int? startSection,
+    int? sectionCount,
+  }) => CourseRow(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    teacher: teacher ?? this.teacher,
+    location: location ?? this.location,
+    day: day ?? this.day,
+    startSection: startSection ?? this.startSection,
+    sectionCount: sectionCount ?? this.sectionCount,
+  );
+  CourseRow copyWithCompanion(CoursesCompanion data) {
+    return CourseRow(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      teacher: data.teacher.present ? data.teacher.value : this.teacher,
+      location: data.location.present ? data.location.value : this.location,
+      day: data.day.present ? data.day.value : this.day,
+      startSection: data.startSection.present
+          ? data.startSection.value
+          : this.startSection,
+      sectionCount: data.sectionCount.present
+          ? data.sectionCount.value
+          : this.sectionCount,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CourseRow(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('teacher: $teacher, ')
+          ..write('location: $location, ')
+          ..write('day: $day, ')
+          ..write('startSection: $startSection, ')
+          ..write('sectionCount: $sectionCount')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, name, teacher, location, day, startSection, sectionCount);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CourseRow &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.teacher == this.teacher &&
+          other.location == this.location &&
+          other.day == this.day &&
+          other.startSection == this.startSection &&
+          other.sectionCount == this.sectionCount);
+}
+
+class CoursesCompanion extends UpdateCompanion<CourseRow> {
+  final Value<int> id;
+  final Value<String> name;
+  final Value<String> teacher;
+  final Value<String> location;
+  final Value<int> day;
+  final Value<int> startSection;
+  final Value<int> sectionCount;
+  const CoursesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.teacher = const Value.absent(),
+    this.location = const Value.absent(),
+    this.day = const Value.absent(),
+    this.startSection = const Value.absent(),
+    this.sectionCount = const Value.absent(),
+  });
+  CoursesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+    this.teacher = const Value.absent(),
+    this.location = const Value.absent(),
+    required int day,
+    required int startSection,
+    this.sectionCount = const Value.absent(),
+  }) : name = Value(name),
+       day = Value(day),
+       startSection = Value(startSection);
+  static Insertable<CourseRow> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+    Expression<String>? teacher,
+    Expression<String>? location,
+    Expression<int>? day,
+    Expression<int>? startSection,
+    Expression<int>? sectionCount,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (teacher != null) 'teacher': teacher,
+      if (location != null) 'location': location,
+      if (day != null) 'day': day,
+      if (startSection != null) 'start_section': startSection,
+      if (sectionCount != null) 'section_count': sectionCount,
+    });
+  }
+
+  CoursesCompanion copyWith({
+    Value<int>? id,
+    Value<String>? name,
+    Value<String>? teacher,
+    Value<String>? location,
+    Value<int>? day,
+    Value<int>? startSection,
+    Value<int>? sectionCount,
+  }) {
+    return CoursesCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      teacher: teacher ?? this.teacher,
+      location: location ?? this.location,
+      day: day ?? this.day,
+      startSection: startSection ?? this.startSection,
+      sectionCount: sectionCount ?? this.sectionCount,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (teacher.present) {
+      map['teacher'] = Variable<String>(teacher.value);
+    }
+    if (location.present) {
+      map['location'] = Variable<String>(location.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<int>(day.value);
+    }
+    if (startSection.present) {
+      map['start_section'] = Variable<int>(startSection.value);
+    }
+    if (sectionCount.present) {
+      map['section_count'] = Variable<int>(sectionCount.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CoursesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('teacher: $teacher, ')
+          ..write('location: $location, ')
+          ..write('day: $day, ')
+          ..write('startSection: $startSection, ')
+          ..write('sectionCount: $sectionCount')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $CourseWeeksTable extends CourseWeeks
+    with TableInfo<$CourseWeeksTable, CourseWeekRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CourseWeeksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _courseIdMeta = const VerificationMeta(
+    'courseId',
+  );
+  @override
+  late final GeneratedColumn<int> courseId = GeneratedColumn<int>(
+    'course_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES courses (id) ON DELETE CASCADE',
+    ),
+  );
+  static const VerificationMeta _weekMeta = const VerificationMeta('week');
+  @override
+  late final GeneratedColumn<int> week = GeneratedColumn<int>(
+    'week',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [courseId, week];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'course_weeks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<CourseWeekRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('course_id')) {
+      context.handle(
+        _courseIdMeta,
+        courseId.isAcceptableOrUnknown(data['course_id']!, _courseIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_courseIdMeta);
+    }
+    if (data.containsKey('week')) {
+      context.handle(
+        _weekMeta,
+        week.isAcceptableOrUnknown(data['week']!, _weekMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_weekMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {courseId, week};
+  @override
+  CourseWeekRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return CourseWeekRow(
+      courseId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}course_id'],
+      )!,
+      week: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}week'],
+      )!,
+    );
+  }
+
+  @override
+  $CourseWeeksTable createAlias(String alias) {
+    return $CourseWeeksTable(attachedDatabase, alias);
+  }
+}
+
+class CourseWeekRow extends DataClass implements Insertable<CourseWeekRow> {
+  final int courseId;
+  final int week;
+  const CourseWeekRow({required this.courseId, required this.week});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['course_id'] = Variable<int>(courseId);
+    map['week'] = Variable<int>(week);
+    return map;
+  }
+
+  CourseWeeksCompanion toCompanion(bool nullToAbsent) {
+    return CourseWeeksCompanion(courseId: Value(courseId), week: Value(week));
+  }
+
+  factory CourseWeekRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return CourseWeekRow(
+      courseId: serializer.fromJson<int>(json['courseId']),
+      week: serializer.fromJson<int>(json['week']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'courseId': serializer.toJson<int>(courseId),
+      'week': serializer.toJson<int>(week),
+    };
+  }
+
+  CourseWeekRow copyWith({int? courseId, int? week}) => CourseWeekRow(
+    courseId: courseId ?? this.courseId,
+    week: week ?? this.week,
+  );
+  CourseWeekRow copyWithCompanion(CourseWeeksCompanion data) {
+    return CourseWeekRow(
+      courseId: data.courseId.present ? data.courseId.value : this.courseId,
+      week: data.week.present ? data.week.value : this.week,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CourseWeekRow(')
+          ..write('courseId: $courseId, ')
+          ..write('week: $week')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(courseId, week);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is CourseWeekRow &&
+          other.courseId == this.courseId &&
+          other.week == this.week);
+}
+
+class CourseWeeksCompanion extends UpdateCompanion<CourseWeekRow> {
+  final Value<int> courseId;
+  final Value<int> week;
+  final Value<int> rowid;
+  const CourseWeeksCompanion({
+    this.courseId = const Value.absent(),
+    this.week = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  CourseWeeksCompanion.insert({
+    required int courseId,
+    required int week,
+    this.rowid = const Value.absent(),
+  }) : courseId = Value(courseId),
+       week = Value(week);
+  static Insertable<CourseWeekRow> custom({
+    Expression<int>? courseId,
+    Expression<int>? week,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (courseId != null) 'course_id': courseId,
+      if (week != null) 'week': week,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  CourseWeeksCompanion copyWith({
+    Value<int>? courseId,
+    Value<int>? week,
+    Value<int>? rowid,
+  }) {
+    return CourseWeeksCompanion(
+      courseId: courseId ?? this.courseId,
+      week: week ?? this.week,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (courseId.present) {
+      map['course_id'] = Variable<int>(courseId.value);
+    }
+    if (week.present) {
+      map['week'] = Variable<int>(week.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CourseWeeksCompanion(')
+          ..write('courseId: $courseId, ')
+          ..write('week: $week, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$AppDatabase extends GeneratedDatabase {
+  _$AppDatabase(QueryExecutor e) : super(e);
+  $AppDatabaseManager get managers => $AppDatabaseManager(this);
+  late final $CoursesTable courses = $CoursesTable(this);
+  late final $CourseWeeksTable courseWeeks = $CourseWeeksTable(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [courses, courseWeeks];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'courses',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('course_weeks', kind: UpdateKind.delete)],
+    ),
+  ]);
+}
+
+typedef $$CoursesTableCreateCompanionBuilder = CoursesCompanion Function({
+  Value<int> id,
+  required String name,
+  Value<String> teacher,
+  Value<String> location,
+  required int day,
+  required int startSection,
+  Value<int> sectionCount,
+});
+typedef $$CoursesTableUpdateCompanionBuilder = CoursesCompanion Function({
+  Value<int> id,
+  Value<String> name,
+  Value<String> teacher,
+  Value<String> location,
+  Value<int> day,
+  Value<int> startSection,
+  Value<int> sectionCount,
+});
+
+final class $$CoursesTableReferences
+    extends BaseReferences<_$AppDatabase, $CoursesTable, CourseRow> {
+  $$CoursesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$CourseWeeksTable, List<CourseWeekRow>>
+  _courseWeeksRefsTable(_$AppDatabase db) => MultiTypedResultKey.fromTable(
+    db.courseWeeks,
+    aliasName: 'courses__id__course_weeks__course_id',
+  );
+
+  $$CourseWeeksTableProcessedTableManager get courseWeeksRefs {
+    final manager = $$CourseWeeksTableTableManager(
+      $_db,
+      $_db.courseWeeks,
+    ).filter((f) => f.courseId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_courseWeeksRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CoursesTableFilterComposer
+    extends Composer<_$AppDatabase, $CoursesTable> {
+  $$CoursesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get teacher => $composableBuilder(
+    column: $table.teacher,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get location => $composableBuilder(
+    column: $table.location,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get startSection => $composableBuilder(
+    column: $table.startSection,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get sectionCount => $composableBuilder(
+    column: $table.sectionCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> courseWeeksRefs(
+    Expression<bool> Function($$CourseWeeksTableFilterComposer f) f,
+  ) {
+    final $$CourseWeeksTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.courseWeeks,
+      getReferencedColumn: (t) => t.courseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseWeeksTableFilterComposer(
+            $db: $db,
+            $table: $db.courseWeeks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CoursesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CoursesTable> {
+  $$CoursesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get teacher => $composableBuilder(
+    column: $table.teacher,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get location => $composableBuilder(
+    column: $table.location,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get day => $composableBuilder(
+    column: $table.day,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get startSection => $composableBuilder(
+    column: $table.startSection,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get sectionCount => $composableBuilder(
+    column: $table.sectionCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CoursesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CoursesTable> {
+  $$CoursesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  GeneratedColumn<String> get teacher =>
+      $composableBuilder(column: $table.teacher, builder: (column) => column);
+
+  GeneratedColumn<String> get location =>
+      $composableBuilder(column: $table.location, builder: (column) => column);
+
+  GeneratedColumn<int> get day =>
+      $composableBuilder(column: $table.day, builder: (column) => column);
+
+  GeneratedColumn<int> get startSection => $composableBuilder(
+    column: $table.startSection,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get sectionCount => $composableBuilder(
+    column: $table.sectionCount,
+    builder: (column) => column,
+  );
+
+  Expression<T> courseWeeksRefs<T extends Object>(
+    Expression<T> Function($$CourseWeeksTableAnnotationComposer a) f,
+  ) {
+    final $$CourseWeeksTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.courseWeeks,
+      getReferencedColumn: (t) => t.courseId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CourseWeeksTableAnnotationComposer(
+            $db: $db,
+            $table: $db.courseWeeks,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CoursesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CoursesTable,
+          CourseRow,
+          $$CoursesTableFilterComposer,
+          $$CoursesTableOrderingComposer,
+          $$CoursesTableAnnotationComposer,
+          $$CoursesTableCreateCompanionBuilder,
+          $$CoursesTableUpdateCompanionBuilder,
+          (CourseRow, $$CoursesTableReferences),
+          CourseRow,
+          PrefetchHooks Function({bool courseWeeksRefs})
+        > {
+  $$CoursesTableTableManager(_$AppDatabase db, $CoursesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CoursesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CoursesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CoursesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+                Value<String> teacher = const Value.absent(),
+                Value<String> location = const Value.absent(),
+                Value<int> day = const Value.absent(),
+                Value<int> startSection = const Value.absent(),
+                Value<int> sectionCount = const Value.absent(),
+              }) => CoursesCompanion(
+                id: id,
+                name: name,
+                teacher: teacher,
+                location: location,
+                day: day,
+                startSection: startSection,
+                sectionCount: sectionCount,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                required String name,
+                Value<String> teacher = const Value.absent(),
+                Value<String> location = const Value.absent(),
+                required int day,
+                required int startSection,
+                Value<int> sectionCount = const Value.absent(),
+              }) => CoursesCompanion.insert(
+                id: id,
+                name: name,
+                teacher: teacher,
+                location: location,
+                day: day,
+                startSection: startSection,
+                sectionCount: sectionCount,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CoursesTable, CourseRow>(table),
+                  $$CoursesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({courseWeeksRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [if (courseWeeksRefs) db.courseWeeks],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (courseWeeksRefs)
+                    await $_getPrefetchedDataByColumns<
+                      CourseRow,
+                      $CoursesTable,
+                      CourseWeekRow,
+                      $CourseWeeksTable
+                    >(
+                      currentTable: table,
+                      referencedTable: $$CoursesTableReferences
+                          ._courseWeeksRefsTable(db),
+                      managerFromTypedResult: (p0) => $$CoursesTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).courseWeeksRefs,
+                      currentColumn: 'id',
+                      referencedColumn: 'course_id',
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CoursesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CoursesTable,
+      CourseRow,
+      $$CoursesTableFilterComposer,
+      $$CoursesTableOrderingComposer,
+      $$CoursesTableAnnotationComposer,
+      $$CoursesTableCreateCompanionBuilder,
+      $$CoursesTableUpdateCompanionBuilder,
+      (CourseRow, $$CoursesTableReferences),
+      CourseRow,
+      PrefetchHooks Function({bool courseWeeksRefs})
+    >;
+typedef $$CourseWeeksTableCreateCompanionBuilder =
+    CourseWeeksCompanion Function({
+      required int courseId,
+      required int week,
+      Value<int> rowid,
+    });
+typedef $$CourseWeeksTableUpdateCompanionBuilder =
+    CourseWeeksCompanion Function({
+      Value<int> courseId,
+      Value<int> week,
+      Value<int> rowid,
+    });
+
+final class $$CourseWeeksTableReferences
+    extends BaseReferences<_$AppDatabase, $CourseWeeksTable, CourseWeekRow> {
+  $$CourseWeeksTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static $CoursesTable _courseIdTable(_$AppDatabase db) =>
+      db.courses.createAlias('course_weeks__course_id__courses__id');
+
+  $$CoursesTableProcessedTableManager get courseId {
+    final $_column = $_itemColumn<int>('course_id')!;
+
+    final manager = $$CoursesTableTableManager(
+      $_db,
+      $_db.courses,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_courseIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$CourseWeeksTableFilterComposer
+    extends Composer<_$AppDatabase, $CourseWeeksTable> {
+  $$CourseWeeksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get week => $composableBuilder(
+    column: $table.week,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CoursesTableFilterComposer get courseId {
+    final $$CoursesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseId,
+      referencedTable: $db.courses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CoursesTableFilterComposer(
+            $db: $db,
+            $table: $db.courses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CourseWeeksTableOrderingComposer
+    extends Composer<_$AppDatabase, $CourseWeeksTable> {
+  $$CourseWeeksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get week => $composableBuilder(
+    column: $table.week,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CoursesTableOrderingComposer get courseId {
+    final $$CoursesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseId,
+      referencedTable: $db.courses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CoursesTableOrderingComposer(
+            $db: $db,
+            $table: $db.courses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CourseWeeksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CourseWeeksTable> {
+  $$CourseWeeksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get week =>
+      $composableBuilder(column: $table.week, builder: (column) => column);
+
+  $$CoursesTableAnnotationComposer get courseId {
+    final $$CoursesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.courseId,
+      referencedTable: $db.courses,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CoursesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.courses,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$CourseWeeksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CourseWeeksTable,
+          CourseWeekRow,
+          $$CourseWeeksTableFilterComposer,
+          $$CourseWeeksTableOrderingComposer,
+          $$CourseWeeksTableAnnotationComposer,
+          $$CourseWeeksTableCreateCompanionBuilder,
+          $$CourseWeeksTableUpdateCompanionBuilder,
+          (CourseWeekRow, $$CourseWeeksTableReferences),
+          CourseWeekRow,
+          PrefetchHooks Function({bool courseId})
+        > {
+  $$CourseWeeksTableTableManager(_$AppDatabase db, $CourseWeeksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CourseWeeksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CourseWeeksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CourseWeeksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> courseId = const Value.absent(),
+                Value<int> week = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => CourseWeeksCompanion(
+                courseId: courseId,
+                week: week,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int courseId,
+                required int week,
+                Value<int> rowid = const Value.absent(),
+              }) => CourseWeeksCompanion.insert(
+                courseId: courseId,
+                week: week,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$CourseWeeksTable, CourseWeekRow>(table),
+                  $$CourseWeeksTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({courseId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (courseId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.courseId,
+                        referencedTable: $$CourseWeeksTableReferences
+                            ._courseIdTable(db),
+                        referencedColumn: $$CourseWeeksTableReferences
+                            ._courseIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CourseWeeksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CourseWeeksTable,
+      CourseWeekRow,
+      $$CourseWeeksTableFilterComposer,
+      $$CourseWeeksTableOrderingComposer,
+      $$CourseWeeksTableAnnotationComposer,
+      $$CourseWeeksTableCreateCompanionBuilder,
+      $$CourseWeeksTableUpdateCompanionBuilder,
+      (CourseWeekRow, $$CourseWeeksTableReferences),
+      CourseWeekRow,
+      PrefetchHooks Function({bool courseId})
+    >;
+
+class $AppDatabaseManager {
+  final _$AppDatabase _db;
+  $AppDatabaseManager(this._db);
+  $$CoursesTableTableManager get courses =>
+      $$CoursesTableTableManager(_db, _db.courses);
+  $$CourseWeeksTableTableManager get courseWeeks =>
+      $$CourseWeeksTableTableManager(_db, _db.courseWeeks);
+}

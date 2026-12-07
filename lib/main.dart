@@ -1,7 +1,9 @@
-import 'dart:math';
 import 'package:material_ui/material_ui.dart';
+import 'data/db.dart';
+import 'data/course.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
   runApp(const MainApp());
 }
 
@@ -50,58 +52,78 @@ class _CourseGridPageState extends State<CourseGridPage> {
   static const int totalWeeks = 20;
   int _currentWeek = 13;
 
-  // 演示数据：后续给 Course 加 weeks 字段后按周过滤
-  static final List<Course> _allCourses = [
-    Course(name: "系统仿真与调试软件应用", location: "西区守正楼(1教)419", teacher: "刘彦忠", 
-           day: 1, weeks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 1, sectionCount: 2),
-    Course(name: "数据库原理", location: "西区守正楼(1教)122", teacher: "马卉宇", 
-           day: 1, weeks: [5,6,7,8,9,10,11,12,13,14,15,16], startSection: 3, sectionCount: 2),
-    Course(name: "软件工程", location: "西区守正楼(1教)419", teacher: "杜鹃",
-           day: 1, weeks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 5, sectionCount: 2),
-    Course(name: "程序设计基础", location: "西区守正楼(1教)419", teacher: "王崇",
-           day: 1, weeks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 7, sectionCount: 2),
-    Course(name: "程序设计基础", location: "西区守正楼(1教)419", teacher: "王崇",
-           day: 2, weeks: [1,2,3,4], startSection: 3, sectionCount: 2),
-    Course(name: "中国近现代史纲要", location: "西区守正楼(1教)523", teacher: "姜玲玲",
-           day: 2, weeks: [5,6,7,8,9,10,11], startSection: 3, sectionCount: 2),
-    Course(name: "离散数学", location: "西区守正楼(1教)422", teacher: "韩金库",
-           day: 2, weeks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 5, sectionCount: 2),
-    Course(name: "数据结构与算法", location: "西区守正楼(1教)420", teacher: "黄德海",
-           day: 2, weeks: [1,2,3,4,5,6,7,8], startSection: 7, sectionCount: 2),
-    Course(name: "数据结构与算法", location: "西二区博才楼(6教)427", teacher: "黄德海",
-           day: 2, weeks: [13,14,15,16], startSection: 9, sectionCount: 2),
-    Course(name: "数据结构与算法", location: "西区守正楼(1教)419", teacher: "黄德海",
-           day: 3, weeks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 1, sectionCount: 2),
-    Course(name: "Java程序设计", location: "西区守正楼(1教)420", teacher: "王军",
-           day: 3, weeks: [1,2,3,4], startSection: 3, sectionCount: 2),
-    Course(name: "数据库原理", location: "西区守正楼(1教)420", teacher: "马卉宇",
-           day: 3, weeks: [5,6,7,8,9,10,11,12], startSection: 3, sectionCount: 2),
-    Course(name: "数据库原理", location: "西二区博才楼(6教)608", teacher: "马卉宇",
-           day: 3, weeks: [13,14,15,16,17], startSection: 3, sectionCount: 2),
-    Course(name: "程序设计基础综合课程设计", location: "", teacher: "王崇",
-           day: 3, weeks: [17,18], startSection: 7, sectionCount: 1),
-    Course(name: "Linux系统及应用", location: "西区守正楼(1教)419", teacher: "姜翠霞",
-           day: 4, weeks: [1,2,3,4,5,6,7,8,9,10,11,12], startSection: 1, sectionCount: 2),
-    Course(name: "Linux系统及应用", location: "西二区博才楼(6教)427", teacher: "姜翠霞",
-           day: 4, weeks: [13,14,15,16], startSection: 1, sectionCount: 2),
-    Course(name: "专业英语", location: "西区守正楼(1教)414", teacher: "杜鹃",
-           day: 4, weeks: [1,2,3,4,5,6,7,8,9,10,11,12], startSection: 3, sectionCount: 2),
-    Course(name: "Java程序设计", location: "西区守正楼(1教)420", teacher: "王军",
-           day: 4, weeks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 5, sectionCount: 2),
-    Course(name: "中国近现代史纲要", location: "西区守正楼(1教)414", teacher: "姜玲玲",
-           day: 4, weeks: [4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 7, sectionCount: 2),
-    Course(name: "大学生创新创业导论", location: "西区守正楼(1教)J203", teacher: "程伟东",
-           day: 5, weeks: [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16], startSection: 5, sectionCount: 2),
-    Course(name: "程序设计基础", location: "西二区博才楼(6教)427", teacher: "王崇",
-           day: 5, weeks: [5,6,7,8,9,10,11,12,13,14,15,16], startSection: 7, sectionCount: 2),
-    Course(name: "Java程序设计", location: "西二区博才楼(6教)427", teacher: "王军",
-           day: 6, weeks: [9,10,11,12,13,14,15,16], startSection: 5, sectionCount: 2),
-  ];
+  final AppDatabase _db = AppDatabase();
+  List<Course> _courses = const [];
+  bool _loading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _refresh();
+  }
+
+  @override
+  void dispose() {
+    _db.close();
+    super.dispose();
+  }
+
+  // 刷新课程表：按当前周次查询课程列表
+  Future<void> _refresh() async {
+    final list = await _db.coursesForWeek(_currentWeek);
+    if (!mounted) return;
+    setState(() {
+      _courses = list;
+      _loading = false;
+    });
+  }
+
+  void _showCourseDetail(Course course) {
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (ctx) {
+        final theme = Theme.of(ctx);
+        return Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(course.name,
+                  style: theme.textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w700)),
+              const SizedBox(height: 12),
+              _DetailRow(icon: Icons.person_outline, label: '教师', value: course.teacher),
+              _DetailRow(
+                icon: Icons.room_outlined,
+                label: '地点',
+                value: course.location.isEmpty ? '待定' : course.location,
+              ),
+              _DetailRow(
+                icon: Icons.schedule,
+                label: '时间',
+                value: '${weekDays[course.colIndex]} '
+                    '第 ${course.startSection}-${course.endSection} 节',
+              ),
+              _DetailRow(
+                icon: Icons.event_repeat,
+                label: '周次',
+                value: _formatWeeks(course.weeks),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 
   void _changeWeek(int delta) {
     final next = _currentWeek + delta;
     if (next < 1 || next > totalWeeks) return;
     setState(() => _currentWeek = next);
+    _refresh();
   }
 
   @override
@@ -148,13 +170,16 @@ class _CourseGridPageState extends State<CourseGridPage> {
                   )
                 ),
                 Expanded(
-                  child: SingleChildScrollView(
-                    child: _GridBody(
-                      courses: _allCourses.where((c) => c.weeks.contains(_currentWeek)).toList(),
-                      cellW: cellW,
-                      gutterW: gutterW
+                  child: _loading
+                    ? const Center(child: CircularProgressIndicator())
+                    : SingleChildScrollView(
+                      child: _GridBody(
+                        courses: _courses,
+                        cellW: cellW,
+                        gutterW: gutterW,
+                        onTapCourse: _showCourseDetail
+                      ),
                     )
-                  )
                 )
               ]
             );
@@ -201,11 +226,13 @@ class _GridBody extends StatelessWidget {
   final List<Course> courses;
   final double cellW;
   final double gutterW;
+  final void Function(Course) onTapCourse;
 
   const _GridBody({
     required this.courses,
     required this.cellW,
     required this.gutterW,
+    required this.onTapCourse
   });
 
   @override
@@ -265,35 +292,41 @@ class _GridBody extends StatelessWidget {
 
             return Positioned.fromRect(
               rect: rect,
-              child: Container(
-                padding: const EdgeInsets.all(5),
-                decoration: BoxDecoration(
-                  color: bg,
-                  borderRadius:
-                      BorderRadius.circular(_CourseGridPageState.radius),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      course.name,
-                      maxLines: 3,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context)
-                          .textTheme
-                          .labelSmall
-                          ?.copyWith(fontWeight: FontWeight.w700),
-                    ),
-                    const Spacer(),
-                    Text(
-                      course.location,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: Theme.of(context).textTheme.labelSmall,
-                    ),
-                  ],
-                ),
-              ),
+              child: Material(
+                color: bg,
+                borderRadius: BorderRadius.circular(_CourseGridPageState.radius),
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => onTapCourse(course),
+                  child: Padding(
+                    padding: const EdgeInsets.all(5),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        // 能够避免小课程卡的溢出问题
+                        Flexible(
+                          child: Text(
+                            course.name,
+                            maxLines: 3,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context)
+                              .textTheme
+                              .labelSmall
+                              ?.copyWith(fontWeight: FontWeight.w700)
+                          )
+                        ),
+                        const SizedBox(height: 2),
+                        Text(
+                          _shortLocation(course.location),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: Theme.of(context).textTheme.labelSmall
+                        )
+                      ]
+                    )
+                  )
+                )
+              )
             );
           }),
         ],
@@ -302,37 +335,6 @@ class _GridBody extends StatelessWidget {
   }
 }
 
-// 课程数据模型
-class Course {
-  final String cid;         // 课程唯一标识符
-  final String name;        // 课程名
-  final String teacher;     // 任课教师
-  final String location;    // 课程所在教室
-  final int day;            // 课程列，1-7对应 MON~SUN
-  final List<int> weeks;    // 课程周次列表，1开始
-  final int startSection;   // 起始节次，1开始
-  final int sectionCount;   // 持续节数，默认为1
-
-  Course({
-    required this.name,
-    required this.location,
-    required this.teacher,
-    required this.day,
-    required this.weeks,
-    required this.startSection,
-    this.sectionCount = 1,
-    String? cid,
-  }) : cid = cid ?? _generateCid();
-
-  int get colIndex => day - 1;  // 课程所在列索引，0开始
-  int get rowIndex => startSection - 1;  // 课程所在行索引，0开始
-  int get endSection => startSection + sectionCount - 1;  // 课程结束节次，1开始
-
-  static String _generateCid() {
-    final random = Random();
-    return List.generate(6, (_) => random.nextInt(16).toRadixString(16)).join();
-  }
-}
 
 class _GridPainter extends CustomPainter {
   final List<Course> courses;
@@ -356,7 +358,7 @@ class _GridPainter extends CustomPainter {
   bool _hLineBlocked(int day, int boundary) {
     for (final c in courses) {
       if (c.colIndex == day &&
-          boundary > c.startSection &&
+          boundary > c.rowIndex &&
           boundary < c.rowIndex + c.sectionCount) {
         return true;
       }
@@ -402,4 +404,56 @@ class _GridPainter extends CustomPainter {
       oldDelegate.courses != courses ||
       oldDelegate.lineColor != lineColor ||
       oldDelegate.cellW != cellW;
+}
+
+String _shortLocation(String location) {
+  final m = RegExp(r'\((.+?)\)(\d+)$').firstMatch(location);
+  return m != null ? '${m.group(1)}${m.group(2)}' : location;
+}
+
+String _formatWeeks(List<int> weeks) {
+  if (weeks.isEmpty) return '—';
+  final s = [...weeks]..sort();  // 复制后排序
+  final parts = <String>[];
+  int start = s.first, prev = s.first;
+  for (final w in s.skip(1)) {
+    if (w == prev + 1) { prev = w; continue; }
+    parts.add(start == prev ? '$start' : '$start-$prev');
+    start = prev = w;
+  }
+  parts.add(start == prev ? '$start' : '$start-$prev');
+  return '第 ${parts.join(', ')} 周';
+}
+
+class _DetailRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  const _DetailRow({required this.icon, required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, size: 18, color: cs.primary),
+          const SizedBox(width: 12),
+          SizedBox(
+            width: 40,
+            child: Text(label,
+                style: Theme.of(context)
+                    .textTheme
+                    .bodyMedium
+                    ?.copyWith(color: cs.onSurfaceVariant)),
+          ),
+          Expanded(
+            child: Text(value, style: Theme.of(context).textTheme.bodyMedium),
+          ),
+        ],
+      ),
+    );
+  }
 }
