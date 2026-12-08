@@ -218,3 +218,7 @@ class AppDatabase extends _$AppDatabase {
       (delete(courses)..where((t) => t.id.equals(id))).go();
 
 }
+
+// 全局数据库实例
+// 所有文件引用后直接使用 db 统一执行
+final AppDatabase db = AppDatabase();
