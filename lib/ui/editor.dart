@@ -1,8 +1,6 @@
 import 'package:material_ui/material_ui.dart';
+import '../data/config.dart';
 import '../data/course.dart';
-
-// Config.kTotalWeeks: 课程总周数
-const int kTotalWeeks = 20;
 
 /// 编辑/新增共用的课程表单。
 /// day、startSection 由进入时的格子决定，页内只读。
@@ -90,7 +88,7 @@ class _CourseEditorState extends State<CourseEditor> {
           // 定位信息：由入口格子决定，只读
           _SectionTitle('上课时间'),
           _InfoChip(
-            label: '${_weekdayLabel(widget.draft.day)} · 第 ${widget.draft.startSection} 节起',
+            label: '${ScheduleConfig.weekdayLabel(widget.draft.day)} · 第 ${widget.draft.startSection} 节起',
           ),
           const SizedBox(height: 16),
           _SectionTitle('课程信息'),
@@ -149,8 +147,6 @@ class _CourseEditorState extends State<CourseEditor> {
   }
 }
 
-String _weekdayLabel(int day) => ['周一', '周二', '周三', '周四', '周五', '周六', '周日'][day - 1];
-
 /// 编辑器回吐给调用方的结果
 class CourseEditResult {
   final Course course;
@@ -205,9 +201,9 @@ class _WeekDropdown extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DropdownButton<int>(
-      value: value.clamp(1, kTotalWeeks),
+      value: value.clamp(1, ScheduleConfig.totalWeeks),
       items: [
-        for (int w = 1; w <= kTotalWeeks; w++)
+        for (int w = 1; w <= ScheduleConfig.totalWeeks; w++)
           DropdownMenuItem(value: w, child: Text('第$w周')),
       ],
       onChanged: (v) { if (v != null) onChanged(v); }

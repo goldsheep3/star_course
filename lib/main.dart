@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'data/config.dart';
 import 'data/db.dart';
 import 'data/course.dart';
 import 'ui/editor.dart';
@@ -39,22 +40,8 @@ class CourseGridPage extends StatefulWidget {
 }
 
 class _CourseGridPageState extends State<CourseGridPage> {
-  static const int sectionCount = 12;  // 默认的行数
-  static const int dayCount = 7;  // 列数
-  static const double cellHeight = 72;  // Cell 高度
-  static const double cardInset = 3;  // Cell 和 Grid 间距
-  static const double radius = 6;  // Cell 圆角
-
-  static const List<String> weekDays = [
-    '周一', '周二', '周三', '周四', '周五', '周六', '周日',
-  ];
-
-  // Config.totalWeeks: 课程总周数
-  static const int totalWeeks = 20;
   // TODO: 支持根据配置文件定义自动计算
   int _currentWeek = 13;
-  // Config.kDefaultAddSectionCount: 课程默认节数
-  static const int kDefaultAddSectionCount = 2;
   bool _editMode = false;
 
   final AppDatabase _db = AppDatabase();
@@ -98,7 +85,7 @@ class _CourseGridPageState extends State<CourseGridPage> {
     final draft = Course(
       name: '', teacher: '', location: '',
       day: day, startSection: startSection,
-      sectionCount: kDefaultAddSectionCount,
+      sectionCount: ScheduleConfig.defaultAddSectionCount,
       weeks: [_currentWeek],
     );
     _openEditor(draft, existingId: null);
@@ -106,7 +93,7 @@ class _CourseGridPageState extends State<CourseGridPage> {
 
   // 编辑页
   Future<void> _openEditor(Course draft, {int? existingId}) async {
-    final maxSections = sectionCount - draft.startSection + 1;
+    final maxSections = ScheduleConfig.sectionCount - draft.startSection + 1;
     final r = await Navigator.push<CourseEditResult>(
       context,
       MaterialPageRoute(
@@ -154,7 +141,7 @@ class _CourseGridPageState extends State<CourseGridPage> {
               _DetailRow(
                 icon: Icons.schedule,
                 label: '时间',
-                value: '${weekDays[course.colIndex]} '
+                value: '${ScheduleConfig.weekDays[course.colIndex]} '
                     '第 ${course.startSection}-${course.endSection} 节',
               ),
               _DetailRow(
@@ -171,7 +158,7 @@ class _CourseGridPageState extends State<CourseGridPage> {
 
   void _changeWeek(int delta) {
     final next = _currentWeek + delta;
-    if (next < 1 || next > totalWeeks) return;
+    if (next < 1 || next > ScheduleConfig.totalWeeks) return;
     setState(() => _currentWeek = next);
     _refresh();
   }
@@ -202,7 +189,7 @@ class _CourseGridPageState extends State<CourseGridPage> {
           ),
           IconButton(
             icon: const Icon(Icons.chevron_right),
-            onPressed: _currentWeek < totalWeeks ? () => _changeWeek(1) : null,
+            onPressed: _currentWeek < ScheduleConfig.totalWeeks ? () => _changeWeek(1) : null,
           ),
         ],
       ),
@@ -211,9 +198,9 @@ class _CourseGridPageState extends State<CourseGridPage> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             // 几何推导：节次列宽 = 格子宽的一半，表头高 = 格子高的一半
-            final double cellW = constraints.maxWidth / (dayCount + 0.5);
+            final double cellW = constraints.maxWidth / (ScheduleConfig.dayCount + 0.5);
             final double gutterW = cellW / 2;
-            const double headerH = cellHeight / 2;
+            const double headerH = ScheduleConfig.cellHeight / 2;
             
             return Column(
               children: [
@@ -223,7 +210,7 @@ class _CourseGridPageState extends State<CourseGridPage> {
                   child: _WeekHeader(
                     cellW: cellW,
                     gutterW: gutterW,
-                    weekDays: weekDays
+                    weekDays: ScheduleConfig.weekDays
                   )
                 ),
                 Expanded(
@@ -307,7 +294,7 @@ class _GridBody extends StatelessWidget {
       colorScheme.tertiaryContainer,
       colorScheme.errorContainer,
     ];
-    final double totalH = _CourseGridPageState.sectionCount * _CourseGridPageState.cellHeight;
+    final double totalH = ScheduleConfig.sectionCount * ScheduleConfig.cellHeight;
 
     return SizedBox(
       height: totalH,
@@ -317,10 +304,10 @@ class _GridBody extends StatelessWidget {
             child: CustomPaint(
               painter: _GridPainter(
                 courses: courses,
-                dayCount: _CourseGridPageState.dayCount,
-                sectionCount: _CourseGridPageState.sectionCount,
+                dayCount: ScheduleConfig.dayCount,
+                sectionCount: ScheduleConfig.sectionCount,
                 cellW: cellW,
-                cellH: _CourseGridPageState.cellHeight,
+                cellH: ScheduleConfig.cellHeight,
                 gutterW: gutterW,
                 headerH: 0,
                 lineColor: colorScheme.outlineVariant,
@@ -336,9 +323,9 @@ class _GridBody extends StatelessWidget {
                 onTapUp: (d) {
                   final col = ((d.localPosition.dx - gutterW) / cellW).floor();
                   final row =
-                      (d.localPosition.dy / _CourseGridPageState.cellHeight).floor();
-                  if (col < 0 || col >= _CourseGridPageState.dayCount) return;
-                  if (row < 0 || row >= _CourseGridPageState.sectionCount) return;
+                      (d.localPosition.dy / ScheduleConfig.cellHeight).floor();
+                  if (col < 0 || col >= ScheduleConfig.dayCount) return;
+                  if (row < 0 || row >= ScheduleConfig.sectionCount) return;
 
                   // 对课程卡片边缘空白格进行课程匹配
                   final hit = _courseAt(col, row);
@@ -353,12 +340,12 @@ class _GridBody extends StatelessWidget {
             ),
           ),
           // 节次编号
-          ...List.generate(_CourseGridPageState.sectionCount, (s) {
+          ...List.generate(ScheduleConfig.sectionCount, (s) {
             return Positioned(
               left: 0,
-              top: s * _CourseGridPageState.cellHeight,
+              top: s * ScheduleConfig.cellHeight,
               width: gutterW,
-              height: _CourseGridPageState.cellHeight,
+              height: ScheduleConfig.cellHeight,
               child: Center(
                 child: Text(
                   '${s + 1}',
@@ -371,10 +358,10 @@ class _GridBody extends StatelessWidget {
           ...courses.map((course) {
             final rect = Rect.fromLTWH(
               gutterW + course.colIndex * cellW,
-              course.rowIndex * _CourseGridPageState.cellHeight,
+              course.rowIndex * ScheduleConfig.cellHeight,
               cellW,
-              course.sectionCount * _CourseGridPageState.cellHeight,
-            ).deflate(_CourseGridPageState.cardInset);
+              course.sectionCount * ScheduleConfig.cellHeight,
+            ).deflate(ScheduleConfig.cardInset);
 
             final bg = colors[course.name.hashCode % colors.length];
 
@@ -382,7 +369,7 @@ class _GridBody extends StatelessWidget {
               rect: rect,
               child: Material(
                 color: bg,
-                borderRadius: BorderRadius.circular(_CourseGridPageState.radius),
+                borderRadius: BorderRadius.circular(ScheduleConfig.radius),
                 clipBehavior: Clip.antiAlias,
                 child: InkWell(
                   onTap: () => onTapCourse(course),
