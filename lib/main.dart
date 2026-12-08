@@ -47,10 +47,18 @@ class _CourseGridPageState extends State<CourseGridPage> {
   List<Course> _courses = const [];
   bool _loading = true;
 
+  List<PeriodRow> _periods = const [];
+
+  Future<void> _init() async {
+    await _db.seedPeriodsIfEmpty();
+    _periods = await _db.allPeriods(); // 缓存作息
+    await _refresh();
+  }
+
   @override
   void initState() {
     super.initState();
-    _refresh();
+    _init();
   }
 
   @override
@@ -92,7 +100,7 @@ class _CourseGridPageState extends State<CourseGridPage> {
 
   // 编辑页
   Future<void> _openEditor(Course draft, {int? existingId}) async {
-    final maxSections = ScheduleConfig.sectionCount - draft.startSection + 1;
+    final maxSections = _periods.length - draft.startSection + 1;
     final r = await Navigator.push<CourseEditResult>(
       context,
       MaterialPageRoute(
@@ -225,6 +233,7 @@ class _CourseGridPageState extends State<CourseGridPage> {
                     : SingleChildScrollView(
                       child: _GridBody(
                         courses: _courses,
+                        periods: _periods,
                         cellW: cellW,
                         gutterW: gutterW,
                         isCurrentWeek: _currentWeek == ScheduleConfig.todayWeek,
@@ -277,6 +286,7 @@ class _WeekHeader extends StatelessWidget {
 /// 滚动主体：网格线 + 节次编号 + 课程卡片
 class _GridBody extends StatelessWidget {
   final List<Course> courses;
+  final List<PeriodRow> periods;  // cache
   final double cellW;
   final double gutterW;
   final bool isCurrentWeek;
@@ -286,6 +296,7 @@ class _GridBody extends StatelessWidget {
 
   const _GridBody({
     required this.courses,
+    required this.periods,
     required this.cellW,
     required this.gutterW,
     required this.isCurrentWeek,
@@ -303,7 +314,7 @@ class _GridBody extends StatelessWidget {
       colorScheme.tertiaryContainer,
       colorScheme.errorContainer,
     ];
-    final double totalH = ScheduleConfig.sectionCount * ScheduleConfig.cellHeight;
+    final double totalH = periods.length * ScheduleConfig.cellHeight;
 
     return SizedBox(
       height: totalH,
@@ -314,7 +325,7 @@ class _GridBody extends StatelessWidget {
               painter: _GridPainter(
                 courses: courses,
                 dayCount: ScheduleConfig.dayCount,
-                sectionCount: ScheduleConfig.sectionCount,
+                sectionCount: periods.length,
                 cellW: cellW,
                 cellH: ScheduleConfig.cellHeight,
                 gutterW: gutterW,
@@ -338,7 +349,7 @@ class _GridBody extends StatelessWidget {
                   final row =
                       (d.localPosition.dy / ScheduleConfig.cellHeight).floor();
                   if (col < 0 || col >= ScheduleConfig.dayCount) return;
-                  if (row < 0 || row >= ScheduleConfig.sectionCount) return;
+                  if (row < 0 || row >= periods.length) return;
 
                   // 对课程卡片边缘空白格进行课程匹配
                   final hit = _courseAt(col, row);
@@ -353,7 +364,7 @@ class _GridBody extends StatelessWidget {
             ),
           ),
           // 节次编号
-          ...List.generate(ScheduleConfig.sectionCount, (s) {
+          ...List.generate(periods.length, (s) {
             return Positioned(
               left: 0,
               top: s * ScheduleConfig.cellHeight,

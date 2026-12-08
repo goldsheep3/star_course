@@ -664,16 +664,315 @@ class CourseWeeksCompanion extends UpdateCompanion<CourseWeekRow> {
   }
 }
 
+class $PeriodsTable extends Periods with TableInfo<$PeriodsTable, PeriodRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $PeriodsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idxMeta = const VerificationMeta('idx');
+  @override
+  late final GeneratedColumn<int> idx = GeneratedColumn<int>(
+    'idx',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _startTMeta = const VerificationMeta('startT');
+  @override
+  late final GeneratedColumn<String> startT = GeneratedColumn<String>(
+    'start_t',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _endTMeta = const VerificationMeta('endT');
+  @override
+  late final GeneratedColumn<String> endT = GeneratedColumn<String>(
+    'end_t',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sectionMeta = const VerificationMeta(
+    'section',
+  );
+  @override
+  late final GeneratedColumn<String> section = GeneratedColumn<String>(
+    'section',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [idx, startT, endT, section];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'periods';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<PeriodRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('idx')) {
+      context.handle(
+        _idxMeta,
+        idx.isAcceptableOrUnknown(data['idx']!, _idxMeta),
+      );
+    }
+    if (data.containsKey('start_t')) {
+      context.handle(
+        _startTMeta,
+        startT.isAcceptableOrUnknown(data['start_t']!, _startTMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_startTMeta);
+    }
+    if (data.containsKey('end_t')) {
+      context.handle(
+        _endTMeta,
+        endT.isAcceptableOrUnknown(data['end_t']!, _endTMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_endTMeta);
+    }
+    if (data.containsKey('section')) {
+      context.handle(
+        _sectionMeta,
+        section.isAcceptableOrUnknown(data['section']!, _sectionMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_sectionMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {idx};
+  @override
+  PeriodRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return PeriodRow(
+      idx: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}idx'],
+      )!,
+      startT: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}start_t'],
+      )!,
+      endT: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}end_t'],
+      )!,
+      section: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}section'],
+      )!,
+    );
+  }
+
+  @override
+  $PeriodsTable createAlias(String alias) {
+    return $PeriodsTable(attachedDatabase, alias);
+  }
+}
+
+class PeriodRow extends DataClass implements Insertable<PeriodRow> {
+  final int idx;
+  final String startT;
+  final String endT;
+  final String section;
+  const PeriodRow({
+    required this.idx,
+    required this.startT,
+    required this.endT,
+    required this.section,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['idx'] = Variable<int>(idx);
+    map['start_t'] = Variable<String>(startT);
+    map['end_t'] = Variable<String>(endT);
+    map['section'] = Variable<String>(section);
+    return map;
+  }
+
+  PeriodsCompanion toCompanion(bool nullToAbsent) {
+    return PeriodsCompanion(
+      idx: Value(idx),
+      startT: Value(startT),
+      endT: Value(endT),
+      section: Value(section),
+    );
+  }
+
+  factory PeriodRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return PeriodRow(
+      idx: serializer.fromJson<int>(json['idx']),
+      startT: serializer.fromJson<String>(json['startT']),
+      endT: serializer.fromJson<String>(json['endT']),
+      section: serializer.fromJson<String>(json['section']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'idx': serializer.toJson<int>(idx),
+      'startT': serializer.toJson<String>(startT),
+      'endT': serializer.toJson<String>(endT),
+      'section': serializer.toJson<String>(section),
+    };
+  }
+
+  PeriodRow copyWith({
+    int? idx,
+    String? startT,
+    String? endT,
+    String? section,
+  }) => PeriodRow(
+    idx: idx ?? this.idx,
+    startT: startT ?? this.startT,
+    endT: endT ?? this.endT,
+    section: section ?? this.section,
+  );
+  PeriodRow copyWithCompanion(PeriodsCompanion data) {
+    return PeriodRow(
+      idx: data.idx.present ? data.idx.value : this.idx,
+      startT: data.startT.present ? data.startT.value : this.startT,
+      endT: data.endT.present ? data.endT.value : this.endT,
+      section: data.section.present ? data.section.value : this.section,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PeriodRow(')
+          ..write('idx: $idx, ')
+          ..write('startT: $startT, ')
+          ..write('endT: $endT, ')
+          ..write('section: $section')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(idx, startT, endT, section);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is PeriodRow &&
+          other.idx == this.idx &&
+          other.startT == this.startT &&
+          other.endT == this.endT &&
+          other.section == this.section);
+}
+
+class PeriodsCompanion extends UpdateCompanion<PeriodRow> {
+  final Value<int> idx;
+  final Value<String> startT;
+  final Value<String> endT;
+  final Value<String> section;
+  const PeriodsCompanion({
+    this.idx = const Value.absent(),
+    this.startT = const Value.absent(),
+    this.endT = const Value.absent(),
+    this.section = const Value.absent(),
+  });
+  PeriodsCompanion.insert({
+    this.idx = const Value.absent(),
+    required String startT,
+    required String endT,
+    required String section,
+  }) : startT = Value(startT),
+       endT = Value(endT),
+       section = Value(section);
+  static Insertable<PeriodRow> custom({
+    Expression<int>? idx,
+    Expression<String>? startT,
+    Expression<String>? endT,
+    Expression<String>? section,
+  }) {
+    return RawValuesInsertable({
+      if (idx != null) 'idx': idx,
+      if (startT != null) 'start_t': startT,
+      if (endT != null) 'end_t': endT,
+      if (section != null) 'section': section,
+    });
+  }
+
+  PeriodsCompanion copyWith({
+    Value<int>? idx,
+    Value<String>? startT,
+    Value<String>? endT,
+    Value<String>? section,
+  }) {
+    return PeriodsCompanion(
+      idx: idx ?? this.idx,
+      startT: startT ?? this.startT,
+      endT: endT ?? this.endT,
+      section: section ?? this.section,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (idx.present) {
+      map['idx'] = Variable<int>(idx.value);
+    }
+    if (startT.present) {
+      map['start_t'] = Variable<String>(startT.value);
+    }
+    if (endT.present) {
+      map['end_t'] = Variable<String>(endT.value);
+    }
+    if (section.present) {
+      map['section'] = Variable<String>(section.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('PeriodsCompanion(')
+          ..write('idx: $idx, ')
+          ..write('startT: $startT, ')
+          ..write('endT: $endT, ')
+          ..write('section: $section')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
   late final $CoursesTable courses = $CoursesTable(this);
   late final $CourseWeeksTable courseWeeks = $CourseWeeksTable(this);
+  late final $PeriodsTable periods = $PeriodsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
   @override
-  List<DatabaseSchemaEntity> get allSchemaEntities => [courses, courseWeeks];
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    courses,
+    courseWeeks,
+    periods,
+  ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
     WritePropagation(
@@ -1279,6 +1578,182 @@ typedef $$CourseWeeksTableProcessedTableManager =
       CourseWeekRow,
       PrefetchHooks Function({bool courseId})
     >;
+typedef $$PeriodsTableCreateCompanionBuilder = PeriodsCompanion Function({
+  Value<int> idx,
+  required String startT,
+  required String endT,
+  required String section,
+});
+typedef $$PeriodsTableUpdateCompanionBuilder = PeriodsCompanion Function({
+  Value<int> idx,
+  Value<String> startT,
+  Value<String> endT,
+  Value<String> section,
+});
+
+class $$PeriodsTableFilterComposer
+    extends Composer<_$AppDatabase, $PeriodsTable> {
+  $$PeriodsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get idx => $composableBuilder(
+    column: $table.idx,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get startT => $composableBuilder(
+    column: $table.startT,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get endT => $composableBuilder(
+    column: $table.endT,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get section => $composableBuilder(
+    column: $table.section,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$PeriodsTableOrderingComposer
+    extends Composer<_$AppDatabase, $PeriodsTable> {
+  $$PeriodsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get idx => $composableBuilder(
+    column: $table.idx,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get startT => $composableBuilder(
+    column: $table.startT,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get endT => $composableBuilder(
+    column: $table.endT,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get section => $composableBuilder(
+    column: $table.section,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$PeriodsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $PeriodsTable> {
+  $$PeriodsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get idx =>
+      $composableBuilder(column: $table.idx, builder: (column) => column);
+
+  GeneratedColumn<String> get startT =>
+      $composableBuilder(column: $table.startT, builder: (column) => column);
+
+  GeneratedColumn<String> get endT =>
+      $composableBuilder(column: $table.endT, builder: (column) => column);
+
+  GeneratedColumn<String> get section =>
+      $composableBuilder(column: $table.section, builder: (column) => column);
+}
+
+class $$PeriodsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $PeriodsTable,
+          PeriodRow,
+          $$PeriodsTableFilterComposer,
+          $$PeriodsTableOrderingComposer,
+          $$PeriodsTableAnnotationComposer,
+          $$PeriodsTableCreateCompanionBuilder,
+          $$PeriodsTableUpdateCompanionBuilder,
+          (PeriodRow, BaseReferences<_$AppDatabase, $PeriodsTable, PeriodRow>),
+          PeriodRow,
+          PrefetchHooks Function()
+        > {
+  $$PeriodsTableTableManager(_$AppDatabase db, $PeriodsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$PeriodsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$PeriodsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$PeriodsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> idx = const Value.absent(),
+                Value<String> startT = const Value.absent(),
+                Value<String> endT = const Value.absent(),
+                Value<String> section = const Value.absent(),
+              }) => PeriodsCompanion(
+                idx: idx,
+                startT: startT,
+                endT: endT,
+                section: section,
+              ),
+          createCompanionCallback:
+              ({
+                Value<int> idx = const Value.absent(),
+                required String startT,
+                required String endT,
+                required String section,
+              }) => PeriodsCompanion.insert(
+                idx: idx,
+                startT: startT,
+                endT: endT,
+                section: section,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$PeriodsTable, PeriodRow>(table),
+                  BaseReferences<_$AppDatabase, $PeriodsTable, PeriodRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$PeriodsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $PeriodsTable,
+      PeriodRow,
+      $$PeriodsTableFilterComposer,
+      $$PeriodsTableOrderingComposer,
+      $$PeriodsTableAnnotationComposer,
+      $$PeriodsTableCreateCompanionBuilder,
+      $$PeriodsTableUpdateCompanionBuilder,
+      (PeriodRow, BaseReferences<_$AppDatabase, $PeriodsTable, PeriodRow>),
+      PeriodRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -1287,4 +1762,6 @@ class $AppDatabaseManager {
       $$CoursesTableTableManager(_db, _db.courses);
   $$CourseWeeksTableTableManager get courseWeeks =>
       $$CourseWeeksTableTableManager(_db, _db.courseWeeks);
+  $$PeriodsTableTableManager get periods =>
+      $$PeriodsTableTableManager(_db, _db.periods);
 }

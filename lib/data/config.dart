@@ -4,7 +4,6 @@ class ScheduleConfig {
   static const String startDay = '2026-08-31'; // 学期开始第一天
   static const int totalWeeks = 20;   // 学期总周数
   static const int dayCount = 7;      // 列数，1=周一 … 7=周日
-  static const int sectionCount = 12; // 每天节次数
 
   static const double cellHeight = 72;  // 单节格子高
   static const double cardInset = 3;    // 卡片相对格子的内缩
@@ -17,7 +16,6 @@ class ScheduleConfig {
   static const int minDay = 1;
   static const int maxDay = dayCount;
   static const int minSection = 1;
-  static const int maxSection = sectionCount;
 
   static const List<String> weekDays = [
     '周一', '周二', '周三', '周四', '周五', '周六', '周日',

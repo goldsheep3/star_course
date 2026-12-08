@@ -49,22 +49,81 @@ class CourseWeeks extends Table {
   Set<Column> get primaryKey => {courseId, week};
 }
 
-@DriftDatabase(tables: [Courses, CourseWeeks])
+/// 作息时间表：每节课的起止时间与时段归属。
+/// index 与 1 基节次对应，即 Course.startSection / rowIndex 的语义来源。
+/// ```sql
+/// CREATE TABLE periods (
+///   idx     INTEGER NOT NULL PRIMARY KEY,  -- 1..N 语义序号
+///   start_t TEXT    NOT NULL,              -- "08:00"
+///   end_t   TEXT    NOT NULL,              -- "08:45"
+///   section TEXT    NOT NULL               -- morning / afternoon / evening
+/// );
+/// ```
+@DataClassName('PeriodRow')
+class Periods extends Table {
+  IntColumn get idx => integer()();          // 列名别用 index，避开 SQL 关键字困惑
+  TextColumn get startT => text()();         // drift 会转成 start_t
+  TextColumn get endT => text()();
+  TextColumn get section => text()();
+
+  @override
+  Set<Column> get primaryKey => {idx};
+}
+
+// 默认作息表数据
+const List<PeriodRow> kDefaultPeriods = [
+  PeriodRow(idx: 1,  startT: '08:00', endT: '08:45', section: 'morning'),
+  PeriodRow(idx: 2,  startT: '08:55', endT: '09:40', section: 'morning'),
+  PeriodRow(idx: 3,  startT: '09:50', endT: '10:35', section: 'morning'),
+  PeriodRow(idx: 4,  startT: '10:45', endT: '11:30', section: 'morning'),
+  PeriodRow(idx: 5,  startT: '14:00', endT: '14:45', section: 'afternoon'),
+  PeriodRow(idx: 6,  startT: '14:55', endT: '15:40', section: 'afternoon'),
+  PeriodRow(idx: 7,  startT: '15:50', endT: '16:35', section: 'afternoon'),
+  PeriodRow(idx: 8,  startT: '16:45', endT: '17:30', section: 'afternoon'),
+  PeriodRow(idx: 9,  startT: '19:00', endT: '19:45', section: 'evening'),
+  PeriodRow(idx: 10, startT: '19:55', endT: '20:40', section: 'evening'),
+  PeriodRow(idx: 11, startT: '20:50', endT: '21:35', section: 'evening'),
+  PeriodRow(idx: 12, startT: '21:45', endT: '22:30', section: 'evening'),
+];
+
+@DriftDatabase(tables: [Courses, CourseWeeks, Periods])
 class AppDatabase extends _$AppDatabase {
   // driftDatabase() 会自动按平台选驱动：Android 用原生，Windows 用 sqlite3_flutter_libs
   AppDatabase() : super(driftDatabase(name: 'star_course'));
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
-  // 版本演进留口子：以后加字段就在这写 ALTER TABLE，M5 演示用
+  // 版本演进
   @override
   MigrationStrategy get migration => MigrationStrategy(
-        onCreate: (m) => m.createAll(),
-        // onUpgrade: (m, from, to) {
-        //   // 例：if (from < 2) { await m.addColumn(courses, courses.colorIndex); }
-        // },
-      );
+    onCreate: (m) => m.createAll(),
+    onUpgrade: (m, from, to) async {
+      /**
+       * v1 -> v2
+       * 新增作息表独立支持
+       */
+      if (from < 2) {
+        await m.createTable(periods);
+      }
+    },
+  );
+
+  // 作息表默认数据填充
+  // SELECT COUNT(idx) FROM periods;
+  // 如果为空，则插入默认数据
+  // INSERT INTO periods (idx, start_t, end_t, section) VALUES (?, ?, ?, ?), ...;
+  Future<void> seedPeriodsIfEmpty() async {
+    final cnt = periods.idx.count();
+    final row = await (selectOnly(periods)..addColumns([cnt])).getSingle();
+    if ((row.read(cnt) ?? 0) > 0) return;
+    await batch((b) => b.insertAll(periods, kDefaultPeriods));
+  }
+
+  // 查询所有作息表数据，按 idx 升序
+  // SELECT * FROM periods ORDER BY idx ASC;
+  Future<List<PeriodRow>> allPeriods() =>
+      (select(periods)..orderBy([(p) => OrderingTerm.asc(p.idx)])).get();
 
   /// 写入：1课程+N周次
   /// ```sql
