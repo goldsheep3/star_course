@@ -151,10 +151,10 @@ class _CourseGridPageState extends State<CourseGridPage> {
           duration: const Duration(milliseconds: 200),
           child: Text(
             _editMode
-            ? 'EDIT_MODE | 第$_currentWeek周'
+            ? '编辑中 · 第$_currentWeek周'
             : '第$_currentWeek周',
-            // key 随周次变化，AnimatedSwitcher 才识别为换了 child 并播放过渡
-            key: ValueKey(_currentWeek),
+            // key 随周次与编辑态变化，AnimatedSwitcher 才识别为换了 child 并播放过渡
+            key: ValueKey('$_currentWeek-$_editMode'),
           ),
         ),
         actions: [
@@ -495,9 +495,11 @@ class _GridPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_GridPainter oldDelegate) =>
+      oldDelegate.todayCol != todayCol ||
       oldDelegate.courses != courses ||
       oldDelegate.lineColor != lineColor ||
-      oldDelegate.cellW != cellW;
+      oldDelegate.cellW != cellW ||
+      oldDelegate.todayCol != todayCol;
 }
 
 String _shortLocation(String location) {
