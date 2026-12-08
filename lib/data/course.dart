@@ -30,4 +30,27 @@ class Course {
     final random = Random();
     return List.generate(6, (_) => random.nextInt(16).toRadixString(16)).join();
   }
+
+  Course copyWith({
+    String? name,
+    String? teacher,
+    String? location,
+    int? day,
+    List<int>? weeks,
+    int? startSection,
+    int? sectionCount,
+    String? cid,
+  }) {
+    return Course(
+      name: name ?? this.name,
+      teacher: teacher ?? this.teacher,
+      location: location ?? this.location,
+      day: day ?? this.day,
+      weeks: weeks ?? this.weeks,
+      startSection: startSection ?? this.startSection,
+      sectionCount: sectionCount ?? this.sectionCount,
+      cid: cid ?? this.cid,
+    );
+  }
+
 }

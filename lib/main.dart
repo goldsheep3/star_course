@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'data/db.dart';
 import 'data/course.dart';
+import 'ui/editor.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -48,9 +49,13 @@ class _CourseGridPageState extends State<CourseGridPage> {
     '周一', '周二', '周三', '周四', '周五', '周六', '周日',
   ];
 
-  // 临时演示数据：含跨节课程
+  // Config.totalWeeks: 课程总周数
   static const int totalWeeks = 20;
+  // TODO: 支持根据配置文件定义自动计算
   int _currentWeek = 13;
+  // Config.kDefaultAddSectionCount: 课程默认节数
+  static const int kDefaultAddSectionCount = 2;
+  bool _editMode = false;
 
   final AppDatabase _db = AppDatabase();
   List<Course> _courses = const [];
@@ -76,6 +81,51 @@ class _CourseGridPageState extends State<CourseGridPage> {
       _courses = list;
       _loading = false;
     });
+  }
+
+  // 课程卡片点击
+  void _onCardTap(Course c) {
+    if (_editMode) {
+      _openEditor(c, existingId: int.tryParse(c.cid));
+    } else {
+      _showCourseDetail(c);
+    }
+  }
+
+  // 空白格点击
+  void _onEmptyTap(int day, int startSection) {
+    if (!_editMode) return;
+    final draft = Course(
+      name: '', teacher: '', location: '',
+      day: day, startSection: startSection,
+      sectionCount: kDefaultAddSectionCount,
+      weeks: [_currentWeek],
+    );
+    _openEditor(draft, existingId: null);
+  }
+
+  // 编辑页
+  Future<void> _openEditor(Course draft, {int? existingId}) async {
+    final maxSections = sectionCount - draft.startSection + 1;
+    final r = await Navigator.push<CourseEditResult>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => CourseEditor(
+          draft: draft,
+          existingId: existingId,
+          sectionCountMax: maxSections,
+        ),
+      ),
+    );
+    if (r == null) return; // 用户直接返回 = 取消，不落库
+    if (r.deleted) {
+      if (existingId != null) await _db.deleteCourse(existingId);
+    } else if (existingId == null) {
+      await _db.insertCourse(r.course);
+    } else {
+      await _db.updateCourse(existingId, r.course);
+    }
+    _refresh();
   }
 
   void _showCourseDetail(Course course) {
@@ -133,12 +183,19 @@ class _CourseGridPageState extends State<CourseGridPage> {
         title: AnimatedSwitcher(
           duration: const Duration(milliseconds: 200),
           child: Text(
-            '星课程·第$_currentWeek周',
+            _editMode
+            ? 'EDIT_MODE | 第$_currentWeek周'
+            : '第$_currentWeek周',
             // key 随周次变化，AnimatedSwitcher 才识别为换了 child 并播放过渡
             key: ValueKey(_currentWeek),
           ),
         ),
         actions: [
+          IconButton(
+            icon: Icon(_editMode ? Icons.done : Icons.edit_outlined),
+            tooltip: _editMode ? '完成' : '编辑',
+            onPressed: () => setState(() => _editMode = !_editMode),
+          ),
           IconButton(
             icon: const Icon(Icons.chevron_left),
             onPressed: _currentWeek > 1 ? () => _changeWeek(-1) : null,
@@ -177,7 +234,9 @@ class _CourseGridPageState extends State<CourseGridPage> {
                         courses: _courses,
                         cellW: cellW,
                         gutterW: gutterW,
-                        onTapCourse: _showCourseDetail
+                        onTapCourse: _onCardTap,
+                        onTapEmptyCell: _onEmptyTap,
+                        editing: _editMode
                       ),
                     )
                 )
@@ -227,12 +286,16 @@ class _GridBody extends StatelessWidget {
   final double cellW;
   final double gutterW;
   final void Function(Course) onTapCourse;
+  final void Function(int day, int startSection) onTapEmptyCell;
+  final bool editing;  // 编辑模式
 
   const _GridBody({
     required this.courses,
     required this.cellW,
     required this.gutterW,
-    required this.onTapCourse
+    required this.onTapCourse,
+    required this.onTapEmptyCell,
+    required this.editing
   });
 
   @override
@@ -259,12 +322,37 @@ class _GridBody extends StatelessWidget {
                 cellW: cellW,
                 cellH: _CourseGridPageState.cellHeight,
                 gutterW: gutterW,
-                headerH: 0, // 表头已移出，网格从 y=0 开始
+                headerH: 0,
                 lineColor: colorScheme.outlineVariant,
               ),
             ),
           ),
-          // 节次编号：top 不再偏移 headerH
+          // 编辑模式填充层
+          Positioned.fill(
+            child: IgnorePointer(
+              ignoring: !editing,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTapUp: (d) {
+                  final col = ((d.localPosition.dx - gutterW) / cellW).floor();
+                  final row =
+                      (d.localPosition.dy / _CourseGridPageState.cellHeight).floor();
+                  if (col < 0 || col >= _CourseGridPageState.dayCount) return;
+                  if (row < 0 || row >= _CourseGridPageState.sectionCount) return;
+
+                  // 对课程卡片边缘空白格进行课程匹配
+                  final hit = _courseAt(col, row);
+                  if (hit != null) {
+                    onTapCourse(hit);
+                    return;
+                  }
+                  onTapEmptyCell(col + 1, row + 1);
+                },
+                child: const SizedBox.expand(),
+              ),
+            ),
+          ),
+          // 节次编号
           ...List.generate(_CourseGridPageState.sectionCount, (s) {
             return Positioned(
               left: 0,
@@ -279,7 +367,7 @@ class _GridBody extends StatelessWidget {
               ),
             );
           }),
-          // 课程卡片：同样去掉 headerH 偏移
+          // 课程卡片
           ...courses.map((course) {
             final rect = Rect.fromLTWH(
               gutterW + course.colIndex * cellW,
@@ -332,6 +420,17 @@ class _GridBody extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Course? _courseAt(int col, int row) {
+    for (final c in courses) {
+      if (c.colIndex == col &&
+          row >= c.rowIndex &&
+          row < c.rowIndex + c.sectionCount) {
+        return c;
+      }
+    }
+    return null;
   }
 }
 
