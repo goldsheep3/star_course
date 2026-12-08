@@ -40,8 +40,7 @@ class CourseGridPage extends StatefulWidget {
 }
 
 class _CourseGridPageState extends State<CourseGridPage> {
-  // TODO: 支持根据配置文件定义自动计算
-  int _currentWeek = 13;
+  int _currentWeek = ScheduleConfig.todayWeek;
   bool _editMode = false;
 
   final AppDatabase _db = AppDatabase();
@@ -179,6 +178,13 @@ class _CourseGridPageState extends State<CourseGridPage> {
         ),
         actions: [
           IconButton(
+            icon: const Icon(Icons.today_outlined),
+            tooltip: '回到本周',
+            onPressed: _currentWeek != ScheduleConfig.todayWeek
+                ? () => setState(() => _currentWeek = ScheduleConfig.todayWeek)
+                : null,
+          ),
+          IconButton(
             icon: Icon(_editMode ? Icons.done : Icons.edit_outlined),
             tooltip: _editMode ? '完成' : '编辑',
             onPressed: () => setState(() => _editMode = !_editMode),
@@ -221,6 +227,7 @@ class _CourseGridPageState extends State<CourseGridPage> {
                         courses: _courses,
                         cellW: cellW,
                         gutterW: gutterW,
+                        isCurrentWeek: _currentWeek == ScheduleConfig.todayWeek,
                         onTapCourse: _onCardTap,
                         onTapEmptyCell: _onEmptyTap,
                         editing: _editMode
@@ -272,6 +279,7 @@ class _GridBody extends StatelessWidget {
   final List<Course> courses;
   final double cellW;
   final double gutterW;
+  final bool isCurrentWeek;
   final void Function(Course) onTapCourse;
   final void Function(int day, int startSection) onTapEmptyCell;
   final bool editing;  // 编辑模式
@@ -280,6 +288,7 @@ class _GridBody extends StatelessWidget {
     required this.courses,
     required this.cellW,
     required this.gutterW,
+    required this.isCurrentWeek,
     required this.onTapCourse,
     required this.onTapEmptyCell,
     required this.editing
@@ -311,6 +320,10 @@ class _GridBody extends StatelessWidget {
                 gutterW: gutterW,
                 headerH: 0,
                 lineColor: colorScheme.outlineVariant,
+                todayCol: isCurrentWeek
+                    ? DateTime.now().weekday - 1
+                    : null,
+                todayColor: colorScheme.primary.withValues(alpha: 0.12),
               ),
             ),
           ),
@@ -428,6 +441,8 @@ class _GridPainter extends CustomPainter {
   final int sectionCount;
   final double cellW, cellH, gutterW, headerH;
   final Color lineColor;
+  final int? todayCol;  // 0~6
+  final Color? todayColor;
 
   _GridPainter({
     required this.courses,
@@ -438,6 +453,8 @@ class _GridPainter extends CustomPainter {
     required this.gutterW,
     required this.headerH,
     required this.lineColor,
+    required this.todayCol,
+    required this.todayColor
   });
 
   /// 第 b 条横边界（第 b-1 节与第 b 节之间）是否落在某天某课程内部
@@ -454,13 +471,20 @@ class _GridPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = lineColor
-      ..strokeWidth = 0.5; // 高 dpi 屏上约 1 物理像素的细线
-
     final gridTop = headerH;
     final gridBottom = headerH + sectionCount * cellH;
     final gridRight = gutterW + dayCount * cellW;
+
+    if (todayCol != null && todayColor != null) {
+      canvas.drawRect(
+        Rect.fromLTWH(gutterW + todayCol! * cellW, gridTop, cellW,
+            sectionCount * cellH),
+        Paint()..color = todayColor!,
+      );
+    }
+    final paint = Paint()
+      ..color = lineColor
+      ..strokeWidth = 0.5; // 高 dpi 屏上约 1 物理像素的细线
 
     // 横线
     for (int b = 0; b <= sectionCount; b++) {

@@ -1,6 +1,7 @@
 class ScheduleConfig {
   ScheduleConfig._(); // 禁止实例化，纯常量容器
 
+  static const String startDay = '2026-08-31'; // 学期开始第一天
   static const int totalWeeks = 20;   // 学期总周数
   static const int dayCount = 7;      // 列数，1=周一 … 7=周日
   static const int sectionCount = 12; // 每天节次数
@@ -23,4 +24,13 @@ class ScheduleConfig {
   ];
 
   static String weekdayLabel(int day) => weekDays[day - 1];
+
+  // ======
+
+  static final DateTime semesterStart = DateTime.parse(startDay);
+  static int get todayWeek {
+    final diff = DateTime.now().difference(semesterStart).inDays;
+    if (diff < 0) return 1;
+    return (diff ~/ 7 + 1).clamp(1, totalWeeks);
+  }
 }
