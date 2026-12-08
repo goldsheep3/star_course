@@ -9,12 +9,14 @@ class CourseEditor extends StatefulWidget {
   final Course draft;   // 已含 day / startSection（新增时是草稿，编辑时是库里的课）
   final int? existingId; // null → 新增；非空 → 编辑
   final int sectionCountMax; // 用于「节数」上限 = sectionCount - startSection + 1
+  final Future<List<Course>> Function(Course)? findConflicts;  // 冲突校验
 
   const CourseEditor({
     super.key,
     required this.draft,
     required this.existingId,
     required this.sectionCountMax,
+    required this.findConflicts,
   });
 
   @override
@@ -43,7 +45,7 @@ class _CourseEditorState extends State<CourseEditor> {
 
   bool get _isEdit => widget.existingId != null;
 
-  void _save() {
+  Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('课程名不能为空')));
@@ -51,13 +53,35 @@ class _CourseEditorState extends State<CourseEditor> {
     }
     final from = _weekFrom, to = _weekTo > _weekFrom ? _weekTo : _weekFrom;
     final result = widget.draft.copyWith(
-      name: name,
-      teacher: _teacher.text.trim(),
-      location: _location.text.trim(),
+      name: name, teacher: _teacher.text.trim(), location: _location.text.trim(),
       sectionCount: _sectionCount,
-      weeks: List.generate(to - from + 1, (i) => from + i), // 连续周次区间
+      weeks: List.generate(to - from + 1, (i) => from + i),
     );
+
+    // 冲突判定：命中则提示并留在本页，让用户改周次/节数/时间
+    final conflicts = await widget.findConflicts?.call(result) ?? const [];
+    if (!mounted) return;
+    if (conflicts.isNotEmpty) {
+      await _showConflictDialog(conflicts, result);
+      return; // 不 pop，用户可继续调整
+    }
     Navigator.pop(context, CourseEditResult(course: result, deleted: false));
+  }
+
+  Future<void> _showConflictDialog(List<Course> conflicts, Course mine) async {
+    final lines = conflicts.map((c) {
+      final wk = c.conflictWeeksWith(mine);
+      final wkText = wk.isEmpty ? '' : '（撞在第 ${[...wk]..sort()} 周）';
+      return '· ${c.name} 第 ${c.startSection}-${c.endSection} 节$wkText';
+    }).join('\n');
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('时间冲突'),
+        content: Text('该时段已有课程：\n$lines'),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('返回修改'))],
+      ),
+    );
   }
 
   Future<void> _confirmDelete() async {

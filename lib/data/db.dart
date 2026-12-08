@@ -217,6 +217,49 @@ class AppDatabase extends _$AppDatabase {
   Future<void> deleteCourse(int id) =>
       (delete(courses)..where((t) => t.id.equals(id))).go();
 
+  /// 提取完整课程数据
+  /// ```sql
+  /// SELECT * FROM courses WHERE id IN (...);
+  /// SELECT * FROM course_weeks WHERE course_id IN (...);
+  /// ```
+  Future<List<Course>> _assemble(Set<int> ids) async {
+    if (ids.isEmpty) return const [];
+    final courseRows = await (select(courses)..where((t) => t.id.isIn(ids))).get();
+    final weekRows = await (select(courseWeeks)..where((t) => t.courseId.isIn(ids))).get();
+    return [
+      for (final row in courseRows)
+        Course(
+          cid: '${row.id}', name: row.name, teacher: row.teacher,
+          location: row.location, day: row.day,
+          startSection: row.startSection, sectionCount: row.sectionCount,
+          weeks: (weekRows.where((w) => w.courseId == row.id).map((w) => w.week).toList())..sort(),
+        ),
+    ];
+  }
+
+  /// 冲突查询（排除自身）
+  Future<List<Course>> findConflicts(Course c, {int? excludeId}) async {
+    final ph = List.generate(c.weeks.length, (_) => '?').join(',');
+    final found = await customSelect(
+      'SELECT DISTINCT c.id FROM courses c '
+        'JOIN course_weeks cw ON cw.course_id = c.id '
+        'WHERE c.day = ? AND cw.week IN ($ph) '
+          'AND c.start_section <= ? '
+          'AND c.start_section + c.section_count - 1 >= ?'
+        '${excludeId != null ? ' AND c.id <> ?' : ''}',
+      variables: [
+        Variable<int>(c.day),
+        ...c.weeks.map((w) => Variable<int>(w)),
+        Variable<int>(c.endSection),
+        Variable<int>(c.startSection),
+        if (excludeId != null) Variable<int>(excludeId),
+      ],
+      readsFrom: {courses, courseWeeks},
+    ).get();
+    if (found.isEmpty) return const [];
+    return _assemble(found.map((r) => r.read<int>('id')).toSet());
+  }
+
 }
 
 // 全局数据库实例

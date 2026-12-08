@@ -53,4 +53,15 @@ class Course {
     );
   }
 
+  // 与另一门课是否「时间冲突」：同一天 + 节次区间相交 + 周次有交集。
+  bool conflictsWith(Course o) {
+    if (day != o.day) return false;
+    final sectionHit = startSection <= o.endSection && o.startSection <= endSection;
+    if (!sectionHit) return false;
+    return conflictWeeksWith(o).isNotEmpty;
+  }
+
+  // 冲突的具体周次，用于给用户提示「第 3、7 周撞了」。
+  Set<int> conflictWeeksWith(Course o) => weeks.toSet().intersection(o.weeks.toSet());
+
 }

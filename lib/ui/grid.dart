@@ -79,6 +79,8 @@ class _CourseGridPageState extends State<CourseGridPage> {
           draft: draft,
           existingId: existingId,
           sectionCountMax: maxSections,
+          findConflicts: (c) =>
+            db.findConflicts(c, excludeId: existingId)
         ),
       ),
     );
