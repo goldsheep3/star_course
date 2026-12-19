@@ -192,6 +192,7 @@ class _CourseEditorState extends State<CourseEditor> {
             ]
           ),
           const SizedBox(height: 8),
+          // TODO 未来考虑支持拖拽选择
           Wrap(
             spacing: 6,
             runSpacing: 6,
@@ -308,23 +309,6 @@ class _InfoChip extends StatelessWidget {
           Text(label, style: Theme.of(context).textTheme.bodyMedium),
         ],
       ),
-    );
-  }
-}
-
-class _WeekDropdown extends StatelessWidget {
-  final int value;
-  final ValueChanged<int> onChanged;
-  const _WeekDropdown({required this.value, required this.onChanged});
-  @override
-  Widget build(BuildContext context) {
-    return DropdownButton<int>(
-      value: value.clamp(1, ScheduleConfig.totalWeeks),
-      items: [
-        for (int w = 1; w <= ScheduleConfig.totalWeeks; w++)
-          DropdownMenuItem(value: w, child: Text('第$w周')),
-      ],
-      onChanged: (v) { if (v != null) onChanged(v); }
     );
   }
 }
