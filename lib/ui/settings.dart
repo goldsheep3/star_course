@@ -75,22 +75,22 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(height: 16),
                 Text('数据', style: theme.textTheme.labelLarge
                     ?.copyWith(color: theme.colorScheme.primary)),
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.file_upload_outlined),
-                    title: const Text('备份'),
-                    subtitle: const Text('将作息、课程等信息导出为备份文件'),
-                    onTap: () { /* TODO */ },
-                  ),
-                ),
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.file_download_outlined),
-                    title: const Text('还原'),
-                    subtitle: const Text('从备份文件覆盖还原作息、课程'),
-                    onTap: () { /* TODO */ },
-                  ),
-                ),
+                // Card(
+                //   child: ListTile(
+                //     leading: const Icon(Icons.file_upload_outlined),
+                //     title: const Text('备份'),
+                //     subtitle: const Text('将作息、课程等信息导出为备份文件'),
+                //     onTap: () { /* TODO */ },
+                //   ),
+                // ),
+                // Card(
+                //   child: ListTile(
+                //     leading: const Icon(Icons.file_download_outlined),
+                //     title: const Text('还原'),
+                //     subtitle: const Text('从备份文件覆盖还原作息、课程'),
+                //     onTap: () { /* TODO */ },
+                //   ),
+                // ),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.delete_outline),
@@ -99,14 +99,14 @@ class _SettingsPageState extends State<SettingsPage> {
                     onTap: () { /* TODO */ },
                   ),
                 ),
-                Card(
-                  child: ListTile(
-                    leading: const Icon(Icons.delete_outline),
-                    title: const Text('清除'),
-                    subtitle: const Text('将作息、课程等数据全部清除，恢复初始状态'),
-                    onTap: () { /* TODO */ },
-                  ),
-                ),
+                // Card(
+                //   child: ListTile(
+                //     leading: const Icon(Icons.delete_outline),
+                //     title: const Text('清除'),
+                //     subtitle: const Text('将作息、课程等数据全部清除，恢复初始状态'),
+                //     onTap: () { /* TODO */ },
+                //   ),
+                // ),
               ],
             ),
     );
