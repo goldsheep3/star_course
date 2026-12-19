@@ -197,7 +197,8 @@ class _CourseGridPageState extends State<CourseGridPage> {
                   child: _WeekHeader(
                     cellW: cellW,
                     gutterW: gutterW,
-                    weekDays: ScheduleConfig.weekDays
+                    weekDays: ScheduleConfig.weekDays,
+                    week: _currentWeek,
                   )
                 ),
                 Expanded(
@@ -231,26 +232,45 @@ class _WeekHeader extends StatelessWidget {
   final double cellW;
   final double gutterW;
   final List<String> weekDays;
+  final int week;
 
   const _WeekHeader({
     required this.cellW,
     required this.gutterW,
     required this.weekDays,
+    required this.week,
   });
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final cs = theme.colorScheme;
+    final today = DateTime.now();
+    final dateStyle = theme.textTheme.labelSmall
+        ?.copyWith(fontSize: 10, color: cs.onSurfaceVariant);
+
     return Row(
       children: [
         SizedBox(width: gutterW),
-        ...weekDays.map(
-          (day) => SizedBox(
+        ...List.generate(weekDays.length, (i) {
+          // 该列对应的真实日期：学期起始 + (周次-1)*7 + 列偏移
+          final d = ScheduleConfig.semesterStart
+              .add(Duration(days: (week - 1) * 7 + i));
+          final isToday = d.year == today.year &&
+              d.month == today.month && d.day == today.day;
+          return SizedBox(
             width: cellW,
-            child: Center(
-              child: Text(day, style: Theme.of(context).textTheme.labelMedium),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(weekDays[i], style: theme.textTheme.labelMedium
+                    ?.copyWith(color: isToday ? cs.primary : null)),
+                Text('${d.month}/${d.day}', style: dateStyle
+                    ?.copyWith(color: isToday ? cs.primary : null)),
+              ],
             ),
-          ),
-        ),
+          );
+        }),
       ],
     );
   }
@@ -338,15 +358,24 @@ class _GridBody extends StatelessWidget {
           ),
           // 节次编号
           ...List.generate(periods.length, (s) {
+            final p = periods[s];
+            final sub = Theme.of(context).textTheme.labelSmall
+                ?.copyWith(fontSize: 9, color: Theme.of(context).colorScheme.onSurfaceVariant);
+            final tiny = Theme.of(context).textTheme.labelSmall
+                ?.copyWith(fontSize: 7.5, color: Theme.of(context).colorScheme.onSurfaceVariant);
             return Positioned(
               left: 0,
               top: s * ScheduleConfig.cellHeight,
               width: gutterW,
               height: ScheduleConfig.cellHeight,
               child: Center(
-                child: Text(
-                  '${s + 1}',
-                  style: Theme.of(context).textTheme.labelSmall,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text('${s + 1}', style: sub),  // 1
+                    Text(p.startT, style: tiny), // 8:00
+                    Text(p.endT, style: tiny), // 8:45
+                  ],
                 ),
               ),
             );
