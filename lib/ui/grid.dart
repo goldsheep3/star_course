@@ -509,16 +509,36 @@ String _shortLocation(String location) {
 
 String _formatWeeks(List<int> weeks) {
   if (weeks.isEmpty) return '—';
-  final s = [...weeks]..sort();  // 复制后排序
+  final s = weeks.toSet().toList()..sort();
+
   final parts = <String>[];
-  int start = s.first, prev = s.first;
-  for (final w in s.skip(1)) {
-    if (w == prev + 1) { prev = w; continue; }
-    parts.add(start == prev ? '$start' : '$start-$prev');
-    start = prev = w;
+  int i = 0;
+  while (i < s.length) {
+    if (i + 1 >= s.length) {
+      parts.add('${s[i]}周');
+      break;
+    }
+
+    final gap = s[i + 1] - s[i];
+    if (gap == 1 || gap == 2) {
+      int j = i + 2;
+      while (j < s.length && s[j] - s[j - 1] == gap) {
+        j++;
+      }
+      final end = j - 1;
+      if (gap == 1) {
+        parts.add('${s[i]}-${s[end]}周');
+      } else {
+        final label = s[i].isOdd ? '单周' : '双周';
+        parts.add('${s[i]}-${s[end]}$label');
+      }
+      i = j;
+    } else {
+      parts.add('${s[i]}周');
+      i++;
+    }
   }
-  parts.add(start == prev ? '$start' : '$start-$prev');
-  return '第 ${parts.join(', ')} 周';
+  return parts.join('，');
 }
 
 class _DetailRow extends StatelessWidget {

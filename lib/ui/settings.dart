@@ -1,5 +1,4 @@
 import 'package:material_ui/material_ui.dart';
-import '../data/db.dart';
 import '../data/config.dart';
 
 class SettingsPage extends StatefulWidget {
@@ -9,7 +8,6 @@ class SettingsPage extends StatefulWidget {
 }
 
 class _SettingsPageState extends State<SettingsPage> {
-  List<PeriodRow> _periods = const [];
   bool _loading = true;
 
   @override
@@ -19,9 +17,8 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _reload() async {
-    final p = await db.allPeriods();
     if (!mounted) return;
-    setState(() { _periods = p; _loading = false; });
+    setState(() { _loading = false; });
   }
 
   @override
@@ -41,37 +38,67 @@ class _SettingsPageState extends State<SettingsPage> {
                     leading: const Icon(Icons.event_outlined),
                     title: const Text('开学日期'),
                     subtitle: Text(ScheduleConfig.startDay),
-                    // TODO: 改成存 DB 后可编辑
+                    onTap: () { /* TODO */ },
                   ),
                 ),
-                ListTile(
-                  leading: const Icon(Icons.date_range_outlined),
-                  title: const Text('总周数'),
-                  subtitle: Text('${ScheduleConfig.totalWeeks} 周'),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.date_range_outlined),
+                    title: const Text('总周数'),
+                    subtitle: Text('${ScheduleConfig.totalWeeks} 周'),
+                    onTap: () { /* TODO */ },
+                  )
                 ),
+                
                 const SizedBox(height: 16),
-                Text('作息时间表', style: theme.textTheme.labelLarge
+                Text('作息', style: theme.textTheme.labelLarge
                     ?.copyWith(color: theme.colorScheme.primary)),
-                // 每节一行：节次 + 起止时间 + 时段
-                for (final p in _periods)
-                  ListTile(
-                    dense: true,
-                    leading: Text('${p.idx}', style: theme.textTheme.labelLarge),
-                    title: Text('${p.startT} - ${p.endT}'),
-                    subtitle: Text(_sectionLabel(p.section)),
-                    onTap: () => _editPeriod(p),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.date_range_outlined),
+                    title: const Text('作息时间'),
+                    subtitle: Text('点击修改 [TODO]'),
+                    onTap: () { /* TODO */ },
+                  )
+                ),
+                
+                const SizedBox(height: 16),
+                Text('数据', style: theme.textTheme.labelLarge
+                    ?.copyWith(color: theme.colorScheme.primary)),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.file_upload_outlined),
+                    title: const Text('备份'),
+                    subtitle: const Text('将作息、课程等信息导出为备份文件'),
+                    onTap: () { /* TODO */ },
                   ),
+                ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.file_download_outlined),
+                    title: const Text('还原'),
+                    subtitle: const Text('从备份文件覆盖还原作息、课程'),
+                    onTap: () { /* TODO */ },
+                  ),
+                ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.delete_outline),
+                    title: const Text('重置'),
+                    subtitle: const Text('删除所有课程数据，保留作息'),
+                    onTap: () { /* TODO */ },
+                  ),
+                ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.delete_outline),
+                    title: const Text('清除'),
+                    subtitle: const Text('将作息、课程等数据全部清除，恢复初始状态'),
+                    onTap: () { /* TODO */ },
+                  ),
+                ),
               ],
             ),
     );
-  }
-
-  String _sectionLabel(String s) => switch (s) {
-    'morning' => '上午', 'afternoon' => '下午', 'evening' => '晚上', _ => s,
-  };
-
-  Future<void> _editPeriod(PeriodRow p) async {
-    // 第一版：弹两个时间选择器改起止，直接 UPDATE
-    // TODO: 时间选择器 + UPDATE periods SET start_t=?, end_t=? WHERE idx=?
   }
 }
