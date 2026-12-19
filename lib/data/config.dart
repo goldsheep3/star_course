@@ -23,6 +23,11 @@ class ScheduleConfig {
   static const int maxDay = dayCount;
   static const int minSection = 1;
 
+  /// 课程配色：预设调色板（ARGB）+ 默认色 + 浅底卡片固定深色文字。
+  static const List<int> courseColors = kCourseColors;
+  static const int defaultCourseColor = kDefaultCourseColor;
+  static const int cardInk = 0xFF1B1B1F;
+
   static const List<String> weekDays = [
     '周一', '周二', '周三', '周四', '周五', '周六', '周日',
   ];

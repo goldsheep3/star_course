@@ -86,6 +86,16 @@ class $CoursesTable extends Courses with TableInfo<$CoursesTable, CourseRow> {
     requiredDuringInsert: false,
     defaultValue: const Constant(1),
   );
+  static const VerificationMeta _colorMeta = const VerificationMeta('color');
+  @override
+  late final GeneratedColumn<int> color = GeneratedColumn<int>(
+    'color',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(kDefaultCourseColor),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -95,6 +105,7 @@ class $CoursesTable extends Courses with TableInfo<$CoursesTable, CourseRow> {
     day,
     startSection,
     sectionCount,
+    color,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -159,6 +170,12 @@ class $CoursesTable extends Courses with TableInfo<$CoursesTable, CourseRow> {
         ),
       );
     }
+    if (data.containsKey('color')) {
+      context.handle(
+        _colorMeta,
+        color.isAcceptableOrUnknown(data['color']!, _colorMeta),
+      );
+    }
     return context;
   }
 
@@ -196,6 +213,10 @@ class $CoursesTable extends Courses with TableInfo<$CoursesTable, CourseRow> {
         DriftSqlType.int,
         data['${effectivePrefix}section_count'],
       )!,
+      color: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}color'],
+      )!,
     );
   }
 
@@ -213,6 +234,7 @@ class CourseRow extends DataClass implements Insertable<CourseRow> {
   final int day;
   final int startSection;
   final int sectionCount;
+  final int color;
   const CourseRow({
     required this.id,
     required this.name,
@@ -221,6 +243,7 @@ class CourseRow extends DataClass implements Insertable<CourseRow> {
     required this.day,
     required this.startSection,
     required this.sectionCount,
+    required this.color,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -232,6 +255,7 @@ class CourseRow extends DataClass implements Insertable<CourseRow> {
     map['day'] = Variable<int>(day);
     map['start_section'] = Variable<int>(startSection);
     map['section_count'] = Variable<int>(sectionCount);
+    map['color'] = Variable<int>(color);
     return map;
   }
 
@@ -244,6 +268,7 @@ class CourseRow extends DataClass implements Insertable<CourseRow> {
       day: Value(day),
       startSection: Value(startSection),
       sectionCount: Value(sectionCount),
+      color: Value(color),
     );
   }
 
@@ -260,6 +285,7 @@ class CourseRow extends DataClass implements Insertable<CourseRow> {
       day: serializer.fromJson<int>(json['day']),
       startSection: serializer.fromJson<int>(json['startSection']),
       sectionCount: serializer.fromJson<int>(json['sectionCount']),
+      color: serializer.fromJson<int>(json['color']),
     );
   }
   @override
@@ -273,6 +299,7 @@ class CourseRow extends DataClass implements Insertable<CourseRow> {
       'day': serializer.toJson<int>(day),
       'startSection': serializer.toJson<int>(startSection),
       'sectionCount': serializer.toJson<int>(sectionCount),
+      'color': serializer.toJson<int>(color),
     };
   }
 
@@ -284,6 +311,7 @@ class CourseRow extends DataClass implements Insertable<CourseRow> {
     int? day,
     int? startSection,
     int? sectionCount,
+    int? color,
   }) => CourseRow(
     id: id ?? this.id,
     name: name ?? this.name,
@@ -292,6 +320,7 @@ class CourseRow extends DataClass implements Insertable<CourseRow> {
     day: day ?? this.day,
     startSection: startSection ?? this.startSection,
     sectionCount: sectionCount ?? this.sectionCount,
+    color: color ?? this.color,
   );
   CourseRow copyWithCompanion(CoursesCompanion data) {
     return CourseRow(
@@ -306,6 +335,7 @@ class CourseRow extends DataClass implements Insertable<CourseRow> {
       sectionCount: data.sectionCount.present
           ? data.sectionCount.value
           : this.sectionCount,
+      color: data.color.present ? data.color.value : this.color,
     );
   }
 
@@ -318,14 +348,23 @@ class CourseRow extends DataClass implements Insertable<CourseRow> {
           ..write('location: $location, ')
           ..write('day: $day, ')
           ..write('startSection: $startSection, ')
-          ..write('sectionCount: $sectionCount')
+          ..write('sectionCount: $sectionCount, ')
+          ..write('color: $color')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(id, name, teacher, location, day, startSection, sectionCount);
+  int get hashCode => Object.hash(
+    id,
+    name,
+    teacher,
+    location,
+    day,
+    startSection,
+    sectionCount,
+    color,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -336,7 +375,8 @@ class CourseRow extends DataClass implements Insertable<CourseRow> {
           other.location == this.location &&
           other.day == this.day &&
           other.startSection == this.startSection &&
-          other.sectionCount == this.sectionCount);
+          other.sectionCount == this.sectionCount &&
+          other.color == this.color);
 }
 
 class CoursesCompanion extends UpdateCompanion<CourseRow> {
@@ -347,6 +387,7 @@ class CoursesCompanion extends UpdateCompanion<CourseRow> {
   final Value<int> day;
   final Value<int> startSection;
   final Value<int> sectionCount;
+  final Value<int> color;
   const CoursesCompanion({
     this.id = const Value.absent(),
     this.name = const Value.absent(),
@@ -355,6 +396,7 @@ class CoursesCompanion extends UpdateCompanion<CourseRow> {
     this.day = const Value.absent(),
     this.startSection = const Value.absent(),
     this.sectionCount = const Value.absent(),
+    this.color = const Value.absent(),
   });
   CoursesCompanion.insert({
     this.id = const Value.absent(),
@@ -364,6 +406,7 @@ class CoursesCompanion extends UpdateCompanion<CourseRow> {
     required int day,
     required int startSection,
     this.sectionCount = const Value.absent(),
+    this.color = const Value.absent(),
   }) : name = Value(name),
        day = Value(day),
        startSection = Value(startSection);
@@ -375,6 +418,7 @@ class CoursesCompanion extends UpdateCompanion<CourseRow> {
     Expression<int>? day,
     Expression<int>? startSection,
     Expression<int>? sectionCount,
+    Expression<int>? color,
   }) {
     return RawValuesInsertable({
       if (id != null) 'id': id,
@@ -384,6 +428,7 @@ class CoursesCompanion extends UpdateCompanion<CourseRow> {
       if (day != null) 'day': day,
       if (startSection != null) 'start_section': startSection,
       if (sectionCount != null) 'section_count': sectionCount,
+      if (color != null) 'color': color,
     });
   }
 
@@ -395,6 +440,7 @@ class CoursesCompanion extends UpdateCompanion<CourseRow> {
     Value<int>? day,
     Value<int>? startSection,
     Value<int>? sectionCount,
+    Value<int>? color,
   }) {
     return CoursesCompanion(
       id: id ?? this.id,
@@ -404,6 +450,7 @@ class CoursesCompanion extends UpdateCompanion<CourseRow> {
       day: day ?? this.day,
       startSection: startSection ?? this.startSection,
       sectionCount: sectionCount ?? this.sectionCount,
+      color: color ?? this.color,
     );
   }
 
@@ -431,6 +478,9 @@ class CoursesCompanion extends UpdateCompanion<CourseRow> {
     if (sectionCount.present) {
       map['section_count'] = Variable<int>(sectionCount.value);
     }
+    if (color.present) {
+      map['color'] = Variable<int>(color.value);
+    }
     return map;
   }
 
@@ -443,7 +493,8 @@ class CoursesCompanion extends UpdateCompanion<CourseRow> {
           ..write('location: $location, ')
           ..write('day: $day, ')
           ..write('startSection: $startSection, ')
-          ..write('sectionCount: $sectionCount')
+          ..write('sectionCount: $sectionCount, ')
+          ..write('color: $color')
           ..write(')'))
         .toString();
   }
@@ -1203,6 +1254,7 @@ typedef $$CoursesTableCreateCompanionBuilder = CoursesCompanion Function({
   required int day,
   required int startSection,
   Value<int> sectionCount,
+  Value<int> color,
 });
 typedef $$CoursesTableUpdateCompanionBuilder = CoursesCompanion Function({
   Value<int> id,
@@ -1212,6 +1264,7 @@ typedef $$CoursesTableUpdateCompanionBuilder = CoursesCompanion Function({
   Value<int> day,
   Value<int> startSection,
   Value<int> sectionCount,
+  Value<int> color,
 });
 
 final class $$CoursesTableReferences
@@ -1278,6 +1331,11 @@ class $$CoursesTableFilterComposer
 
   ColumnFilters<int> get sectionCount => $composableBuilder(
     column: $table.sectionCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get color => $composableBuilder(
+    column: $table.color,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -1350,6 +1408,11 @@ class $$CoursesTableOrderingComposer
     column: $table.sectionCount,
     builder: (column) => ColumnOrderings(column),
   );
+
+  ColumnOrderings<int> get color => $composableBuilder(
+    column: $table.color,
+    builder: (column) => ColumnOrderings(column),
+  );
 }
 
 class $$CoursesTableAnnotationComposer
@@ -1385,6 +1448,9 @@ class $$CoursesTableAnnotationComposer
     column: $table.sectionCount,
     builder: (column) => column,
   );
+
+  GeneratedColumn<int> get color =>
+      $composableBuilder(column: $table.color, builder: (column) => column);
 
   Expression<T> courseWeeksRefs<T extends Object>(
     Expression<T> Function($$CourseWeeksTableAnnotationComposer a) f,
@@ -1447,6 +1513,7 @@ class $$CoursesTableTableManager
                 Value<int> day = const Value.absent(),
                 Value<int> startSection = const Value.absent(),
                 Value<int> sectionCount = const Value.absent(),
+                Value<int> color = const Value.absent(),
               }) => CoursesCompanion(
                 id: id,
                 name: name,
@@ -1455,6 +1522,7 @@ class $$CoursesTableTableManager
                 day: day,
                 startSection: startSection,
                 sectionCount: sectionCount,
+                color: color,
               ),
           createCompanionCallback:
               ({
@@ -1465,6 +1533,7 @@ class $$CoursesTableTableManager
                 required int day,
                 required int startSection,
                 Value<int> sectionCount = const Value.absent(),
+                Value<int> color = const Value.absent(),
               }) => CoursesCompanion.insert(
                 id: id,
                 name: name,
@@ -1473,6 +1542,7 @@ class $$CoursesTableTableManager
                 day: day,
                 startSection: startSection,
                 sectionCount: sectionCount,
+                color: color,
               ),
           withReferenceMapper: (p0) => p0
               .map(

@@ -307,12 +307,6 @@ class _GridBody extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
-    final colors = [
-      colorScheme.primaryContainer,
-      colorScheme.secondaryContainer,
-      colorScheme.tertiaryContainer,
-      colorScheme.errorContainer,
-    ];
     final double totalH = periods.length * ScheduleConfig.cellHeight;
 
     return SizedBox(
@@ -395,7 +389,8 @@ class _GridBody extends StatelessWidget {
               course.sectionCount * ScheduleConfig.cellHeight,
             ).deflate(ScheduleConfig.cardInset);
 
-            final bg = colors[course.name.hashCode % colors.length];
+            final bg = Color(course.color);
+            final ink = const Color(ScheduleConfig.cardInk);
 
             return Positioned.fromRect(
               rect: rect,
@@ -419,7 +414,7 @@ class _GridBody extends StatelessWidget {
                             style: Theme.of(context)
                               .textTheme
                               .labelSmall
-                              ?.copyWith(fontWeight: FontWeight.w700)
+                              ?.copyWith(fontWeight: FontWeight.w700, color: ink)
                           )
                         ),
                         const SizedBox(height: 2),
@@ -428,6 +423,7 @@ class _GridBody extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(color: ink)
                         )
                       ]
                     )

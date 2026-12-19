@@ -10,6 +10,7 @@ class Course {
   final List<int> weeks;    // 课程周次列表，1开始
   final int startSection;   // 起始节次，1开始
   final int sectionCount;   // 持续节数，默认为1
+  final int color;          // 课程底色，ARGB int（如 0xFFE6F4FF）
 
   Course({
     required this.name,
@@ -19,6 +20,7 @@ class Course {
     required this.weeks,
     required this.startSection,
     this.sectionCount = 1,
+    this.color = 0xFFE6F4FF,
     String? cid,
   }) : cid = cid ?? _generateCid();
 
@@ -39,6 +41,7 @@ class Course {
     List<int>? weeks,
     int? startSection,
     int? sectionCount,
+    int? color,
     String? cid,
   }) {
     return Course(
@@ -49,6 +52,7 @@ class Course {
       weeks: weeks ?? this.weeks,
       startSection: startSection ?? this.startSection,
       sectionCount: sectionCount ?? this.sectionCount,
+      color: color ?? this.color,
       cid: cid ?? this.cid,
     );
   }

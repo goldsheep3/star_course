@@ -32,6 +32,7 @@ class _CourseEditorState extends State<CourseEditor> {
       TextEditingController(text: widget.draft.location);
 
   late int _sectionCount = widget.draft.sectionCount;
+  late int _color = widget.draft.color;
   late final Set<int> _selectedWeeks = widget.draft.weeks.isNotEmpty
       ? widget.draft.weeks.toSet()
       : {1};
@@ -45,6 +46,15 @@ class _CourseEditorState extends State<CourseEditor> {
   }
 
   bool get _isEdit => widget.existingId != null;
+
+  Future<void> _openColorEditor() async {
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _ColorEditorSheet(initial: _color),
+    );
+    if (picked != null && mounted) setState(() => _color = picked);
+  }
 
   void _applyWeekPreset(String mode) {
     final targets = switch (mode) {
@@ -82,6 +92,7 @@ class _CourseEditorState extends State<CourseEditor> {
     final result = widget.draft.copyWith(
       name: name, teacher: _teacher.text.trim(), location: _location.text.trim(),
       sectionCount: _sectionCount,
+      color: _color,
       weeks: weeks,
     );
 
@@ -148,6 +159,27 @@ class _CourseEditorState extends State<CourseEditor> {
           TextField(controller: _teacher, decoration: const InputDecoration(labelText: '任课教师')),
           const SizedBox(height: 12),
           TextField(controller: _location, decoration: const InputDecoration(labelText: '上课地点')),
+          const SizedBox(height: 16),
+          // 颜色：12 预设 + 1 自定义
+          _SectionTitle('颜色'),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final argb in ScheduleConfig.courseColors)
+                _ColorSwatch(
+                  color: Color(argb),
+                  selected: _color == argb,
+                  onTap: () => setState(() => _color = argb),
+                ),
+              _ColorSwatch(
+                color: Color(_color),
+                isCustom: true,
+                selected: !ScheduleConfig.courseColors.contains(_color),
+                onTap: _openColorEditor,
+              ),
+            ],
+          ),
           const SizedBox(height: 16),
           // 节数
           Row(
@@ -307,6 +339,182 @@ class _InfoChip extends StatelessWidget {
           Icon(Icons.push_pin_outlined, size: 16, color: cs.onSurfaceVariant),
           const SizedBox(width: 8),
           Text(label, style: Theme.of(context).textTheme.bodyMedium),
+        ],
+      ),
+    );
+  }
+}
+
+/// 颜色选择块。isCustom=true 显示调色图标；选中态描边加粗并带勾选。
+class _ColorSwatch extends StatelessWidget {
+  final Color color;
+  final bool selected;
+  final bool isCustom;
+  final VoidCallback onTap;
+  const _ColorSwatch({
+    required this.color,
+    required this.selected,
+    required this.onTap,
+    this.isCustom = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(8),
+      child: Container(
+        width: 36,
+        height: 36,
+        decoration: BoxDecoration(
+          color: color,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(
+            color: selected ? cs.primary : cs.outlineVariant,
+            width: selected ? 2.5 : 1,
+          ),
+        ),
+        alignment: Alignment.center,
+        child: isCustom
+            ? Icon(Icons.tune, size: 18, color: cs.onSurface)
+            : (selected
+                ? const Icon(Icons.check, size: 16, color: Color(ScheduleConfig.cardInk))
+                : null),
+      ),
+    );
+  }
+}
+
+/// 自定义取色上拉框：仅 HEX / RGB 文本输入 + 实时预览（不做滑条）。
+/// 结果以不透明 ARGB int 返回。
+class _ColorEditorSheet extends StatefulWidget {
+  final int initial;
+  const _ColorEditorSheet({required this.initial});
+  @override
+  State<_ColorEditorSheet> createState() => _ColorEditorSheetState();
+}
+
+class _ColorEditorSheetState extends State<_ColorEditorSheet> {
+  late int _r = (widget.initial >> 16) & 0xFF;
+  late int _g = (widget.initial >> 8) & 0xFF;
+  late int _b = widget.initial & 0xFF;
+
+  late final _hexCtrl = TextEditingController(text: _hexOf(_r, _g, _b));
+  late final _rCtrl = TextEditingController(text: '$_r');
+  late final _gCtrl = TextEditingController(text: '$_g');
+  late final _bCtrl = TextEditingController(text: '$_b');
+
+  static String _hexOf(int r, int g, int b) =>
+      ((r << 16) | (g << 8) | b).toRadixString(16).padLeft(6, '0').toUpperCase();
+
+  int get _argb => 0xFF000000 | (_r << 16) | (_g << 8) | _b;
+
+  @override
+  void dispose() {
+    _hexCtrl.dispose();
+    _rCtrl.dispose();
+    _gCtrl.dispose();
+    _bCtrl.dispose();
+    super.dispose();
+  }
+
+  void _onRgb(int which, String raw) {
+    final v = (int.tryParse(raw.trim()) ?? 0).clamp(0, 255);
+    setState(() {
+      switch (which) {
+        case 0: _r = v; break;
+        case 1: _g = v; break;
+        default: _b = v;
+      }
+      _hexCtrl.text = _hexOf(_r, _g, _b); // 程序改写不触发 onChanged，无回环
+    });
+  }
+
+  void _onHex(String raw) {
+    final s = raw.replaceAll('#', '').trim();
+    final full = s.length == 3
+        ? s.split('').map((c) => '$c$c').join()
+        : s;
+    final parsed = int.tryParse(full.length >= 6 ? full.substring(0, 6) : full, radix: 16);
+    if (parsed == null || full.length < 6) return; // 尚不完整，暂不刷新
+    setState(() {
+      _r = (parsed >> 16) & 0xFF;
+      _g = (parsed >> 8) & 0xFF;
+      _b = parsed & 0xFF;
+      _rCtrl.text = '$_r';
+      _gCtrl.text = '$_g';
+      _bCtrl.text = '$_b';
+    });
+  }
+
+  Widget _channel(String label, TextEditingController c, int which) {
+    return Expanded(
+      child: TextField(
+        controller: c,
+        keyboardType: TextInputType.number,
+        maxLength: 3,
+        decoration: InputDecoration(labelText: label, counterText: ''),
+        onChanged: (v) => _onRgb(which, v),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, 16, 20, MediaQuery.of(context).viewInsets.bottom + 20),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('自定义颜色', style: theme.textTheme.titleMedium),
+          const SizedBox(height: 12),
+          // 实时预览
+          Container(
+            height: 56,
+            decoration: BoxDecoration(
+              color: Color(_argb),
+              borderRadius: BorderRadius.circular(10),
+              border: Border.all(color: theme.colorScheme.outlineVariant),
+            ),
+            alignment: Alignment.center,
+            child: Text(
+              '#${_hexOf(_r, _g, _b)}',
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(color: const Color(ScheduleConfig.cardInk)),
+            ),
+          ),
+          const SizedBox(height: 16),
+          TextField(
+            controller: _hexCtrl,
+            decoration: const InputDecoration(
+              labelText: 'HEX',
+              hintText: 'E6F4FF',
+              prefixText: '#',
+            ),
+            onChanged: _onHex,
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              _channel('R', _rCtrl, 0),
+              const SizedBox(width: 8),
+              _channel('G', _gCtrl, 1),
+              const SizedBox(width: 8),
+              _channel('B', _bCtrl, 2),
+            ],
+          ),
+          const SizedBox(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton(onPressed: () => Navigator.pop(context), child: const Text('取消')),
+              const SizedBox(width: 8),
+              FilledButton(onPressed: () => Navigator.pop(context, _argb), child: const Text('确定')),
+            ],
+          ),
         ],
       ),
     );

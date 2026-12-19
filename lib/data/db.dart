@@ -15,7 +15,8 @@ part 'db.g.dart'; // build_runner 生成的代码
 ///   location      TEXT    NOT NULL DEFAULT '',
 ///   day           INTEGER NOT NULL,          -- 1..7，沿用模型层 1 基约定
 ///   start_section INTEGER NOT NULL,          -- 1 起
-///   section_count INTEGER NOT NULL DEFAULT 1
+///   section_count INTEGER NOT NULL DEFAULT 1,
+///   color         INTEGER NOT NULL DEFAULT 0xFFE6F4FF  -- ARGB 课程底色
 /// );
 /// ```
 /// 注意：Dart 里的 startSection/sectionCount，drift 默认转成下划线列名 start_section/section_count。
@@ -28,6 +29,7 @@ class Courses extends Table {
   IntColumn get day => integer()();
   IntColumn get startSection => integer()();
   IntColumn get sectionCount => integer().withDefault(const Constant(1))();
+  IntColumn get color => integer().withDefault(const Constant(kDefaultCourseColor))();
 }
 
 /// 周次关联表：一门课 ↔ 多个周次（一对多）。
@@ -87,6 +89,14 @@ class Periods extends Table {
   Set<Column> get primaryKey => {idx};
 }
 
+// 课程预设调色板（ARGB，12 色）。定义在数据层，UI 与迁移共用，
+// 避免 config/course 反向 import db 造成循环依赖。
+const List<int> kCourseColors = [
+  0xFFE6F4FF, 0xFFFDEBDD, 0xFFDEFBF7, 0xFFEEEDFF, 0xFFFCEBCD, 0xFFFFEFF0,
+  0xFFEAF2FF, 0xFFFFEEF8, 0xFFE2F8F3, 0xFFFFF9C9, 0xFFFAEDFF, 0xFFF4F2FD,
+];
+const int kDefaultCourseColor = 0xFFE6F4FF; // 浅底卡片用固定深色文字（见 grid）
+
 // 默认作息表数据
 const List<PeriodRow> kDefaultPeriods = [
   PeriodRow(idx: 1,  startT: '08:00', endT: '08:45', section: 'morning'),
@@ -109,7 +119,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(driftDatabase(name: 'star_course'));
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   // 版本演进
   @override
@@ -134,6 +144,20 @@ class AppDatabase extends _$AppDatabase {
           SettingRow(key: 'start_day', value: '2026-08-31'),
           SettingRow(key: 'total_weeks', value: '20'),
         ]));
+      }
+      /**
+       * v3 -> v4
+       * courses 新增 color 列（ARGB）。既有课程按 name.hashCode 回填预设色，
+       * 保留此前「按课程名派生多色」的观感（等价于把旧逻辑固化进库）。
+       */
+      if (from < 4) {
+        await m.addColumn(courses, courses.color);
+        final old = await select(courses).get();
+        for (final c in old) {
+          final argb = kCourseColors[c.name.hashCode % kCourseColors.length];
+          await (update(courses)..where((t) => t.id.equals(c.id)))
+              .write(CoursesCompanion(color: Value(argb)));
+        }
       }
     },
   );
@@ -177,6 +201,7 @@ class AppDatabase extends _$AppDatabase {
       day: c.day,
       startSection: c.startSection,
       sectionCount: Value(c.sectionCount),
+      color: Value(c.color),
     ));
     await batch((b) => b.insertAll(
       courseWeeks,
@@ -215,6 +240,7 @@ class AppDatabase extends _$AppDatabase {
           day: row.day,
           startSection: row.startSection,
           sectionCount: row.sectionCount,
+          color: row.color,
           weeks: (weekRows
                 .where((w) => w.courseId == row.id)
                 .map((w) => w.week)
@@ -240,6 +266,7 @@ class AppDatabase extends _$AppDatabase {
       day: Value(c.day),
       startSection: Value(c.startSection),
       sectionCount: Value(c.sectionCount),
+      color: Value(c.color),
     ));
     await (delete(courseWeeks)..where((w) => w.courseId.equals(id))).go();
     await batch((b) => b.insertAll(
@@ -270,6 +297,7 @@ class AppDatabase extends _$AppDatabase {
           cid: '${row.id}', name: row.name, teacher: row.teacher,
           location: row.location, day: row.day,
           startSection: row.startSection, sectionCount: row.sectionCount,
+          color: row.color,
           weeks: (weekRows.where((w) => w.courseId == row.id).map((w) => w.week).toList())..sort(),
         ),
     ];
