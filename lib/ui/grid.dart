@@ -35,13 +35,21 @@ class _CourseGridPageState extends State<CourseGridPage> {
   void initState() {
     super.initState();
     periodStore.addListener(_onPeriodsChanged);
+    dataVersion.addListener(_onDataChanged); // 跨页课程变更（如重置/清除）后刷新课表
     _init();
   }
 
   @override
   void dispose() {
     periodStore.removeListener(_onPeriodsChanged);
+    dataVersion.removeListener(_onDataChanged);
     super.dispose();
+  }
+
+  // 数据变更后刷新：清除若使总周数变小、当前周越界，则回到第一周。
+  void _onDataChanged() {
+    if (_currentWeek > ScheduleConfig.totalWeeks) _currentWeek = 1;
+    _refresh();
   }
 
   // 刷新课程表：按当前周次查询课程列表

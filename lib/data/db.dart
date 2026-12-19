@@ -97,6 +97,12 @@ const List<int> kCourseColors = [
 ];
 const int kDefaultCourseColor = 0xFFE6F4FF; // 浅底卡片用固定深色文字（见 grid）
 
+// 学期设置默认值（迁移与「清除」共用，单一来源）
+const List<SettingRow> kDefaultSettings = [
+  SettingRow(key: 'start_day', value: '2026-08-31'),
+  SettingRow(key: 'total_weeks', value: '20'),
+];
+
 // 默认作息表数据
 const List<PeriodRow> kDefaultPeriods = [
   PeriodRow(idx: 1,  startT: '08:00', endT: '08:45', section: 'morning'),
@@ -140,10 +146,7 @@ class AppDatabase extends _$AppDatabase {
       if (from < 3) {
         await m.createTable(settings);
         // 迁移默认值
-        await batch((b) => b.insertAll(settings, const [
-          SettingRow(key: 'start_day', value: '2026-08-31'),
-          SettingRow(key: 'total_weeks', value: '20'),
-        ]));
+        await batch((b) => b.insertAll(settings, kDefaultSettings));
       }
       /**
        * v3 -> v4
@@ -281,6 +284,33 @@ class AppDatabase extends _$AppDatabase {
   /// ```
   Future<void> deleteCourse(int id) =>
       (delete(courses)..where((t) => t.id.equals(id))).go();
+
+  /// 重置：删除全部课程（含周次关联），保留作息表与学期设置。
+  /// ```sql
+  /// DELETE FROM course_weeks;
+  /// DELETE FROM courses;
+  /// ```
+  Future<void> resetCourses() => transaction(() async {
+    await delete(courseWeeks).go();
+    await delete(courses).go();
+  });
+
+  /// 清除：全部业务数据清空并恢复初始状态——
+  /// 课程 / 周次清空，作息重填默认，学期设置回写默认值。
+  /// ```sql
+  /// DELETE FROM course_weeks;
+  /// DELETE FROM courses;
+  /// DELETE FROM periods;   INSERT INTO periods ...;          -- 重seed
+  /// DELETE FROM settings;  INSERT INTO settings ...;         -- 回默认
+  /// ```
+  Future<void> clearAllData() => transaction(() async {
+    await delete(courseWeeks).go();
+    await delete(courses).go();
+    await delete(periods).go();
+    await delete(settings).go();
+    await batch((b) => b.insertAll(periods, kDefaultPeriods));
+    await batch((b) => b.insertAll(settings, kDefaultSettings));
+  });
 
   /// 提取完整课程数据
   /// ```sql

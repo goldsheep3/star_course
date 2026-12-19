@@ -96,17 +96,17 @@ class _SettingsPageState extends State<SettingsPage> {
                     leading: const Icon(Icons.delete_outline),
                     title: const Text('重置'),
                     subtitle: const Text('删除所有课程数据，保留作息'),
-                    onTap: () { /* TODO */ },
+                    onTap: _confirmReset,
                   ),
                 ),
-                // Card(
-                //   child: ListTile(
-                //     leading: const Icon(Icons.delete_outline),
-                //     title: const Text('清除'),
-                //     subtitle: const Text('将作息、课程等数据全部清除，恢复初始状态'),
-                //     onTap: () { /* TODO */ },
-                //   ),
-                // ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.delete_outline),
+                    title: const Text('清除'),
+                    subtitle: const Text('将作息、课程等数据全部清除，恢复初始状态'),
+                    onTap: _confirmClear,
+                  ),
+                ),
               ],
             ),
     );
@@ -127,6 +127,63 @@ class _SettingsPageState extends State<SettingsPage> {
         },
       ),
     );
+  }
+
+  /// 重置课程：二次确认 → 删除全部课程（保留作息/设置）→ 通知课表刷新。
+  Future<void> _confirmReset() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('重置课程数据'),
+        content: const Text('将删除全部课程（作息与学期设置保留），此操作不可撤销。'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('取消')),
+          FilledButton.tonal(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('重置'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    await db.resetCourses();
+    dataVersion.value++; // 让课表页重取当前周（此前为空则无变化）
+    if (mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('已删除全部课程')));
+    }
+  }
+
+  /// 清除：二次确认 → 清空并恢复初始（课程/作息/学期设置）→ 全端刷新。
+  Future<void> _confirmClear() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        icon: Icon(Icons.warning_amber_rounded, color: Theme.of(ctx).colorScheme.error),
+        title: const Text('清除全部数据'),
+        content: const Text('将删除所有课程、作息与学期设置，恢复到初始状态。此操作不可撤销。'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('取消')),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: Theme.of(ctx).colorScheme.error),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('确认清除'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    await db.clearAllData();
+    await ScheduleConfig.loadFromDb(db); // 开学日期 / 总周数回默认
+    await periodStore.reload();          // 作息重seed刷新
+    dataVersion.value++;                 // 课表重取（此时已无课程）
+    if (mounted) {
+      setState(() {}); // 刷新本页显示的学期信息
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('已恢复初始状态')));
+    }
   }
 }
 

@@ -34,3 +34,7 @@ class PeriodStore extends ChangeNotifier {
 
 // 全局作息单例，所有页面引用后统一读写
 final PeriodStore periodStore = PeriodStore();
+
+/// 全局数据版本：课程等数据发生「跨页变更」（如设置页重置）时 +1，
+/// 课表页监听并重新查询当前周课程，避免 IndexedStack 常驻 State 显示陈旧数据。
+final ValueNotifier<int> dataVersion = ValueNotifier<int>(0);
