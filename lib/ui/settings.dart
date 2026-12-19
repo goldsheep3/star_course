@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import '../data/config.dart';
 import '../data/db.dart';
+import '../data/store.dart';
+import 'periods_editor.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -56,11 +58,18 @@ class _SettingsPageState extends State<SettingsPage> {
                     ?.copyWith(color: theme.colorScheme.primary)),
                 Card(
                   child: ListTile(
-                    leading: const Icon(Icons.date_range_outlined),
+                    leading: const Icon(Icons.schedule),
                     title: const Text('作息时间'),
-                    subtitle: Text('点击修改 [TODO]'),
-                    onTap: () { /* TODO */ },
-                  )
+                    subtitle: AnimatedBuilder(
+                      animation: periodStore,
+                      builder: (_, _) =>
+                          Text('${periodStore.count} 节 · 点击编辑'),
+                    ),
+                    onTap: () => Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => const PeriodsEditorPage()),
+                    ),
+                  ),
                 ),
                 
                 const SizedBox(height: 16),

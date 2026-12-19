@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import '../data/config.dart';
 import '../data/db.dart';
 import '../data/course.dart';
+import '../data/store.dart';
 import 'editor.dart';
 
 
@@ -19,22 +20,27 @@ class _CourseGridPageState extends State<CourseGridPage> {
   List<Course> _courses = const [];
   bool _loading = true;
 
-  List<PeriodRow> _periods = const [];
+  // 作息来自全局 periodStore（改作息后自动刷新），不再本地缓存
+
+  void _onPeriodsChanged() {
+    if (mounted) setState(() {});
+  }
 
   Future<void> _init() async {
-    await db.seedPeriodsIfEmpty();
-    _periods = await db.allPeriods(); // 缓存作息
+    await periodStore.init(); // 建库 seed + 载入作息
     await _refresh();
   }
 
   @override
   void initState() {
     super.initState();
+    periodStore.addListener(_onPeriodsChanged);
     _init();
   }
 
   @override
   void dispose() {
+    periodStore.removeListener(_onPeriodsChanged);
     super.dispose();
   }
 
@@ -71,7 +77,7 @@ class _CourseGridPageState extends State<CourseGridPage> {
 
   // 编辑页
   Future<void> _openEditor(Course draft, {int? existingId}) async {
-    final maxSections = _periods.length - draft.startSection + 1;
+    final maxSections = periodStore.count - draft.startSection + 1;
     final r = await Navigator.push<CourseEditResult>(
       context,
       MaterialPageRoute(
@@ -207,7 +213,7 @@ class _CourseGridPageState extends State<CourseGridPage> {
                     : SingleChildScrollView(
                       child: _GridBody(
                         courses: _courses,
-                        periods: _periods,
+                        periods: periodStore.periods,
                         cellW: cellW,
                         gutterW: gutterW,
                         isCurrentWeek: _currentWeek == ScheduleConfig.todayWeek,

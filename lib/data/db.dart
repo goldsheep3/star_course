@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 import 'course.dart';
@@ -311,6 +312,30 @@ class AppDatabase extends _$AppDatabase {
       map.putIfAbsent(r.read<String>('name'), () => []).add(r.read<int>('week'));
     }
     return map;
+  }
+
+  /// 所有课程占用的最大结束节次（1 基）：缩减总节数时的越界校验。
+  /// 等价 SQL：SELECT MAX(start_section + section_count - 1) FROM courses;
+  Future<int> maxCourseEndSection() async {
+    final rows = await select(courses).get();
+    return rows.fold<int>(0, (m, c) => max<int>(m, c.startSection + c.sectionCount - 1));
+  }
+
+  /// 全量覆盖作息表：编辑页不落库，仅在退出「保存」时整表重写。
+  /// ```sql
+  /// DELETE FROM periods;
+  /// INSERT INTO periods (idx, start_t, end_t, section) VALUES (?, ?, ?, ?), ...;
+  /// ```
+  Future<void> replaceAllPeriods(List<PeriodRow> rows) => transaction(() async {
+    await delete(periods).go();
+    await batch((b) => b.insertAll(periods, rows));
+  });
+
+  /// 载入全部课程，供作息编辑器的越界 / 漂移比对。
+  Future<List<Course>> allCourses() async {
+    final courseRows = await select(courses).get();
+    if (courseRows.isEmpty) return const [];
+    return _assemble(courseRows.map((r) => r.id).toSet());
   }
 
 }
