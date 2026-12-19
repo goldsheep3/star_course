@@ -32,8 +32,9 @@ class _CourseEditorState extends State<CourseEditor> {
       TextEditingController(text: widget.draft.location);
 
   late int _sectionCount = widget.draft.sectionCount;
-  late int _weekFrom = widget.draft.weeks.isEmpty ? 1 : widget.draft.weeks.reduce((a, b) => a < b ? a : b);
-  late int _weekTo = widget.draft.weeks.isEmpty ? 1 : widget.draft.weeks.reduce((a, b) => a > b ? a : b);
+  late final Set<int> _selectedWeeks = widget.draft.weeks.isNotEmpty
+      ? widget.draft.weeks.toSet()
+      : {1};
 
   @override
   void dispose() {
@@ -45,17 +46,43 @@ class _CourseEditorState extends State<CourseEditor> {
 
   bool get _isEdit => widget.existingId != null;
 
+  void _applyWeekPreset(String mode) {
+    final targets = switch (mode) {
+      'odd'  => [for (int w = 1; w <= ScheduleConfig.totalWeeks; w += 2) w],
+      'even' => [for (int w = 2; w <= ScheduleConfig.totalWeeks; w += 2) w],
+      'all'  => [for (int w = 1; w <= ScheduleConfig.totalWeeks; w++) w],
+      _      => <int>[],
+    };
+
+    setState(() {
+      final allSelected = targets.every((w) => _selectedWeeks.contains(w));
+      if (allSelected) {
+        // 已全部勾选 → 取消
+        _selectedWeeks.removeAll(targets);
+      } else {
+        // 有未勾选的 → 全部勾选
+        _selectedWeeks.addAll(targets);
+      }
+    });
+  }
+
   Future<void> _save() async {
     final name = _name.text.trim();
     if (name.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('课程名不能为空')));
       return;
     }
-    final from = _weekFrom, to = _weekTo > _weekFrom ? _weekTo : _weekFrom;
+    final weeks = _selectedWeeks.toList()..sort();
+    if (weeks.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('请至少选择一个周次')),
+      );
+      return;
+    }
     final result = widget.draft.copyWith(
       name: name, teacher: _teacher.text.trim(), location: _location.text.trim(),
       sectionCount: _sectionCount,
-      weeks: List.generate(to - from + 1, (i) => from + i),
+      weeks: weeks,
     );
 
     // 冲突判定：命中则提示并留在本页，让用户改周次/节数/时间
@@ -144,15 +171,43 @@ class _CourseEditorState extends State<CourseEditor> {
           Row(
             children: [
               Expanded(child: Text('周次范围', style: theme.textTheme.bodyLarge)),
-              _WeekDropdown(
-                value: _weekFrom,
-                onChanged: (v) => setState(() => _weekFrom = v),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                children: [
+                  ActionChip(
+                    label: const Text('单周'),
+                    onPressed: () => _applyWeekPreset('odd'),
+                  ),
+                  ActionChip(
+                    label: const Text('双周'),
+                    onPressed: () => _applyWeekPreset('even'),
+                  ),
+                  ActionChip(
+                    label: const Text('全选'),
+                    onPressed: () => _applyWeekPreset('all'),
+                  ),
+                ],
               ),
-              const Padding(padding: EdgeInsets.symmetric(horizontal: 4), child: Text('到')),
-              _WeekDropdown(
-                value: _weekTo,
-                onChanged: (v) => setState(() => _weekTo = v),
-              ),
+            ]
+          ),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (int w = 1; w <= ScheduleConfig.totalWeeks; w++)
+                _WeekButton(
+                  week: w,
+                  selected: _selectedWeeks.contains(w),
+                  onTap: () => setState(() {
+                    if (_selectedWeeks.contains(w)) {
+                      _selectedWeeks.remove(w);
+                    } else {
+                      _selectedWeeks.add(w);
+                    }
+                  }),
+                ),
             ],
           ),
           const SizedBox(height: 28),
@@ -166,6 +221,45 @@ class _CourseEditorState extends State<CourseEditor> {
             ),
           ],
         ],
+      ),
+    );
+  }
+}
+
+class _WeekButton extends StatelessWidget {
+  final int week;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _WeekButton({
+    required this.week,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Material(
+      color: selected ? cs.primaryContainer : cs.surfaceContainerHighest,
+      borderRadius: BorderRadius.circular(6),
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(6),
+        child: SizedBox(
+          width: 48, // 数字宽度
+          height: 32,
+          child: Center(
+            child: Text(
+              '$week',
+              style: TextStyle(
+                color: selected ? cs.onPrimaryContainer : cs.onSurface,
+                fontWeight: selected ? FontWeight.bold : FontWeight.normal,
+                fontSize: 14,
+              ),
+            ),
+          ),
+        ),
       ),
     );
   }
