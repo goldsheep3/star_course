@@ -49,6 +49,22 @@ class CourseWeeks extends Table {
   Set<Column> get primaryKey => {courseId, week};
 }
 
+/// 配置表
+/// ```sql
+/// CREATE TABLE settings (
+///   key   TEXT NOT NULL PRIMARY KEY,
+///   value TEXT NOT NULL
+/// );
+/// ```
+@DataClassName('SettingRow')
+class Settings extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
 /// 作息时间表：每节课的起止时间与时段归属。
 /// index 与 1 基节次对应，即 Course.startSection / rowIndex 的语义来源。
 /// ```sql
@@ -86,13 +102,13 @@ const List<PeriodRow> kDefaultPeriods = [
   PeriodRow(idx: 12, startT: '21:45', endT: '22:30', section: 'evening'),
 ];
 
-@DriftDatabase(tables: [Courses, CourseWeeks, Periods])
+@DriftDatabase(tables: [Courses, CourseWeeks, Periods, Settings])
 class AppDatabase extends _$AppDatabase {
   // driftDatabase() 会自动按平台选驱动：Android 用原生，Windows 用 sqlite3_flutter_libs
   AppDatabase() : super(driftDatabase(name: 'star_course'));
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   // 版本演进
   @override
@@ -106,8 +122,29 @@ class AppDatabase extends _$AppDatabase {
       if (from < 2) {
         await m.createTable(periods);
       }
+      /**
+       * v2 -> v3
+       * 新增配置表支持
+       */
+      if (from < 3) {
+        await m.createTable(settings);
+        // 迁移默认值
+        await batch((b) => b.insertAll(settings, const [
+          SettingRow(key: 'start_day', value: '2026-08-31'),
+          SettingRow(key: 'total_weeks', value: '20'),
+        ]));
+      }
     },
   );
+
+    // 读写
+  Future<String?> getSetting(String key) async {
+    final row = await (select(settings)..where((t) => t.key.equals(key))).getSingleOrNull();
+    return row?.value;
+  }
+
+  Future<void> setSetting(String key, String value) =>
+      into(settings).insertOnConflictUpdate(SettingRow(key: key, value: value));
 
   // 作息表默认数据填充
   // SELECT COUNT(idx) FROM periods;

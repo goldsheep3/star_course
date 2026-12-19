@@ -1,8 +1,14 @@
+import 'db.dart';
+
+
 class ScheduleConfig {
   ScheduleConfig._(); // 禁止实例化，纯常量容器
 
-  static const String startDay = '2026-08-31'; // 学期开始第一天
-  static const int totalWeeks = 20;   // 学期总周数
+  static const kDefaultStartDay = '2026-08-31';
+  static const kDefaultTotalWeeks = 20;
+
+  static String startDay = kDefaultStartDay; // 学期开始第一天
+  static int totalWeeks = kDefaultTotalWeeks;   // 学期总周数
   static const int dayCount = 7;      // 列数，1=周一 … 7=周日
 
   static const double cellHeight = 72;  // 单节格子高
@@ -25,7 +31,12 @@ class ScheduleConfig {
 
   // ======
 
-  static final DateTime semesterStart = DateTime.parse(startDay);
+  static Future<void> loadFromDb(AppDatabase db) async {
+    startDay = await db.getSetting('start_day') ?? kDefaultStartDay;
+    totalWeeks = int.tryParse(await db.getSetting('total_weeks') ?? '') ?? kDefaultTotalWeeks;
+  }
+
+  static DateTime get semesterStart => DateTime.parse(startDay);
   static int get todayWeek {
     final diff = DateTime.now().difference(semesterStart).inDays;
     if (diff < 0) return 1;

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../data/config.dart';
+import '../data/db.dart';
 
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
@@ -38,7 +39,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     leading: const Icon(Icons.event_outlined),
                     title: const Text('开学日期'),
                     subtitle: Text(ScheduleConfig.startDay),
-                    onTap: () { /* TODO */ },
+                    onTap: () { _showSemesterSheet(); },
                   ),
                 ),
                 Card(
@@ -46,7 +47,7 @@ class _SettingsPageState extends State<SettingsPage> {
                     leading: const Icon(Icons.date_range_outlined),
                     title: const Text('总周数'),
                     subtitle: Text('${ScheduleConfig.totalWeeks} 周'),
-                    onTap: () { /* TODO */ },
+                    onTap: () { _showSemesterSheet(); },
                   )
                 ),
                 
@@ -99,6 +100,122 @@ class _SettingsPageState extends State<SettingsPage> {
                 ),
               ],
             ),
+    );
+  }
+
+  void _showSemesterSheet() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (_) => _SemesterSheet(
+        currentStartDay: ScheduleConfig.startDay,
+        currentTotalWeeks: ScheduleConfig.totalWeeks,
+        onSaved: (day, weeks) async {
+          await db.setSetting('start_day', day);
+          await db.setSetting('total_weeks', '$weeks');
+          await ScheduleConfig.loadFromDb(db);
+          if (mounted) setState(() {});
+        },
+      ),
+    );
+  }
+}
+
+
+class _SemesterSheet extends StatefulWidget {
+  final String currentStartDay;
+  final int currentTotalWeeks;
+  final Future<void> Function(String day, int weeks) onSaved;
+
+  const _SemesterSheet({
+    required this.currentStartDay,
+    required this.currentTotalWeeks,
+    required this.onSaved,
+  });
+
+  @override
+  State<_SemesterSheet> createState() => _SemesterSheetState();
+}
+
+class _SemesterSheetState extends State<_SemesterSheet> {
+  late String _startDay = widget.currentStartDay;
+  late final _weeksCtrl = TextEditingController(text: '${widget.currentTotalWeeks}');
+
+  @override
+  void dispose() { _weeksCtrl.dispose(); super.dispose(); }
+
+  Future<void> _pickDate() async {
+    final initial = DateTime.parse(_startDay);
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: DateTime(2020),
+      lastDate: DateTime(2035),
+    );
+    if (picked == null) return;
+    if (!mounted) return;
+
+    if (picked.weekday != DateTime.monday) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('请选择周一（学期从周一开始）')),
+      );
+      return;
+    }
+
+    setState(() {
+      _startDay = '${picked.year}-${picked.month.toString().padLeft(2, '0')}-${picked.day.toString().padLeft(2, '0')}';
+    });
+  }
+
+  Future<void> _save() async {
+    final weeks = int.tryParse(_weeksCtrl.text.trim());
+    if (weeks == null || weeks < 1 || weeks > 99) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('总周数须为 1~99')),
+      );
+      return;
+    }
+    await widget.onSaved(_startDay, weeks);
+    if (mounted) Navigator.pop(context);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.fromLTRB(24, 16, 24, MediaQuery.of(context).viewInsets.bottom + 24),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('学期设置', style: Theme.of(context).textTheme.titleMedium),
+          const SizedBox(height: 16),
+
+          // 开学日期
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.event_outlined),
+            title: const Text('开学日期'),
+            subtitle: Text(_startDay),
+            trailing: const Icon(Icons.edit_outlined, size: 18),
+            onTap: _pickDate,
+          ),
+
+          const Divider(height: 24),
+
+          // 总周数
+          TextField(
+            controller: _weeksCtrl,
+            keyboardType: TextInputType.number,
+            decoration: const InputDecoration(
+              labelText: '总周数',
+              suffixText: '周',
+            ),
+          ),
+
+          const SizedBox(height: 20),
+          FilledButton(onPressed: _save, child: const Text('保存')),
+        ],
+      ),
     );
   }
 }

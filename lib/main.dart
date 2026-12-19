@@ -1,8 +1,11 @@
 import 'package:material_ui/material_ui.dart';
+import 'data/db.dart';
+import 'data/config.dart';
 import 'ui/home_shell.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await ScheduleConfig.loadFromDb(db);
   runApp(const MainApp());
 }
 
