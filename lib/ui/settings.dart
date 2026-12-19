@@ -1,4 +1,8 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
+import '../data/backup.dart';
 import '../data/config.dart';
 import '../data/db.dart';
 import '../data/store.dart';
@@ -75,22 +79,22 @@ class _SettingsPageState extends State<SettingsPage> {
                 const SizedBox(height: 16),
                 Text('数据', style: theme.textTheme.labelLarge
                     ?.copyWith(color: theme.colorScheme.primary)),
-                // Card(
-                //   child: ListTile(
-                //     leading: const Icon(Icons.file_upload_outlined),
-                //     title: const Text('备份'),
-                //     subtitle: const Text('将作息、课程等信息导出为备份文件'),
-                //     onTap: () { /* TODO */ },
-                //   ),
-                // ),
-                // Card(
-                //   child: ListTile(
-                //     leading: const Icon(Icons.file_download_outlined),
-                //     title: const Text('还原'),
-                //     subtitle: const Text('从备份文件覆盖还原作息、课程'),
-                //     onTap: () { /* TODO */ },
-                //   ),
-                // ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.file_upload_outlined),
+                    title: const Text('备份'),
+                    subtitle: const Text('将作息、课程等信息导出为备份文件'),
+                    onTap: _exportBackup,
+                  ),
+                ),
+                Card(
+                  child: ListTile(
+                    leading: const Icon(Icons.file_download_outlined),
+                    title: const Text('还原'),
+                    subtitle: const Text('从备份文件覆盖还原作息、课程'),
+                    onTap: _importBackup,
+                  ),
+                ),
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.delete_outline),
@@ -183,6 +187,111 @@ class _SettingsPageState extends State<SettingsPage> {
       setState(() {}); // 刷新本页显示的学期信息
       ScaffoldMessenger.of(context)
           .showSnackBar(const SnackBar(content: Text('已恢复初始状态')));
+    }
+  }
+
+  // ===== 备份 / 还原 =====
+
+  void _toast(String msg) =>
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg)));
+
+  Future<void> _showError(String title, String detail) async {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: Text(title),
+        content: SingleChildScrollView(child: Text(detail)),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('知道了'))],
+      ),
+    );
+  }
+
+  Future<void> _exportBackup() async {
+    final periods = await db.allPeriods();
+    final courses = await db.allCourses();
+    final json = encodeBackup(
+      startDay: ScheduleConfig.startDay,
+      totalWeeks: ScheduleConfig.totalWeeks,
+      periods: periods,
+      courses: courses,
+    );
+    final name = 'star_course_${DateTime.now().toIso8601String().substring(0, 10)}.json';
+    final path = await FilePicker.platform.saveFile(
+      dialogTitle: '导出备份',
+      fileName: name,
+      type: FileType.custom,
+      allowedExtensions: const ['json'],
+    );
+    if (path == null) return; // 取消
+    try {
+      await File(path).writeAsString(json);
+      if (mounted) _toast('已导出：$path');
+    } catch (e) {
+      if (mounted) await _showError('导出失败', '$e');
+    }
+  }
+
+  Future<void> _importBackup() async {
+    FilePickerResult? picked;
+    try {
+      picked = await FilePicker.platform.pickFiles(
+        dialogTitle: '选择备份文件',
+        type: FileType.custom,
+        allowedExtensions: const ['json'],
+        withData: true,
+      );
+    } catch (e) {
+      if (mounted) await _showError('打开文件失败', '$e');
+      return;
+    }
+    final files = picked?.files;
+    final bytes = (files != null && files.isNotEmpty) ? files.first.bytes : null;
+    if (bytes == null) return; // 取消 / 无内容
+
+    final ParsedBackup parsed;
+    try {
+      parsed = parseBackup(utf8.decode(bytes));
+    } on BackupException catch (e) {
+      if (mounted) await _showError('还原校验未通过', e.message);
+      return;
+    } catch (e) {
+      if (mounted) await _showError('解析失败', '$e');
+      return;
+    }
+
+    if (!mounted) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('覆盖还原'),
+        content: Text('将用备份覆盖当前全部数据：${parsed.courses.length} 门课、'
+            '${parsed.periods.length} 节课，学期 ${parsed.startDay} / ${parsed.totalWeeks} 周。\n'
+            '此操作不可撤销。'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('取消')),
+          FilledButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('确认覆盖')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    try {
+      await db.importBackup(
+        startDay: parsed.startDay,
+        totalWeeks: parsed.totalWeeks,
+        periodRows: parsed.periods,
+        courseList: parsed.courses,
+      );
+    } catch (e) {
+      if (mounted) await _showError('写入失败（已回滚，数据未改动）', '$e');
+      return;
+    }
+    await ScheduleConfig.loadFromDb(db);
+    await periodStore.reload();
+    dataVersion.value++;
+    if (mounted) {
+      setState(() {});
+      _toast('已还原：${parsed.courses.length} 门课');
     }
   }
 }

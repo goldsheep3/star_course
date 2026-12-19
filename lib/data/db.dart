@@ -312,6 +312,42 @@ class AppDatabase extends _$AppDatabase {
     await batch((b) => b.insertAll(settings, kDefaultSettings));
   });
 
+  /// 还原导入：整体覆盖式替换（课程 + 周次 + 作息 + 学期设置），全程一个事务。
+  /// 任一步抛错即回滚，库保持原样——配合 backup 的「先校验后写」实现原子还原。
+  /// ```sql
+  /// DELETE FROM course_weeks/courses/periods/settings;
+  /// INSERT INTO settings/periods ...;
+  /// 逐门课 INSERT courses → id; INSERT course_weeks;
+  /// ```
+  Future<void> importBackup({
+    required String startDay,
+    required int totalWeeks,
+    required List<PeriodRow> periodRows,
+    required List<Course> courseList,
+  }) => transaction(() async {
+    await delete(courseWeeks).go();
+    await delete(courses).go();
+    await delete(periods).go();
+    await delete(settings).go();
+    await batch((b) => b.insertAll(settings, [
+      SettingRow(key: 'start_day', value: startDay),
+      SettingRow(key: 'total_weeks', value: '$totalWeeks'),
+    ]));
+    await batch((b) => b.insertAll(periods, periodRows));
+    for (final c in courseList) {
+      final id = await into(courses).insert(CoursesCompanion.insert(
+        name: c.name, teacher: Value(c.teacher), location: Value(c.location),
+        day: c.day, startSection: c.startSection,
+        sectionCount: Value(c.sectionCount), color: Value(c.color),
+      ));
+      if (c.weeks.isNotEmpty) {
+        await batch((b) => b.insertAll(
+          courseWeeks, {for (final w in c.weeks.toSet()) CourseWeekRow(courseId: id, week: w)},
+        ));
+      }
+    }
+  });
+
   /// 提取完整课程数据
   /// ```sql
   /// SELECT * FROM courses WHERE id IN (...);
