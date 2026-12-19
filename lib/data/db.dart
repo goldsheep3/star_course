@@ -297,6 +297,22 @@ class AppDatabase extends _$AppDatabase {
     return _assemble(found.map((r) => r.read<int>('id')).toSet());
   }
 
+  /// 周次越界查询：返回所有课程名及其越界周次列表
+  Future<Map<String, List<int>>> coursesBeyondWeek(int maxWeek) async {
+    final rows = await customSelect(
+      'SELECT c.name AS name, cw.week AS week '
+        'FROM course_weeks cw JOIN courses c ON c.id = cw.course_id '
+        'WHERE cw.week > ? ORDER BY c.name, cw.week',
+      variables: [Variable<int>(maxWeek)],
+      readsFrom: {courses, courseWeeks},
+    ).get();
+    final map = <String, List<int>>{};
+    for (final r in rows) {
+      map.putIfAbsent(r.read<String>('name'), () => []).add(r.read<int>('week'));
+    }
+    return map;
+  }
+
 }
 
 // 全局数据库实例

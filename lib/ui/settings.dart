@@ -175,6 +175,31 @@ class _SemesterSheetState extends State<_SemesterSheet> {
       );
       return;
     }
+
+    if (weeks < ScheduleConfig.totalWeeks) {
+      final overflow = await db.coursesBeyondWeek(weeks);
+      if (!mounted) return;
+      if (overflow.isNotEmpty) {
+        final lines = overflow.entries
+            .map((e) => '· ${e.key}（第 ${e.value.join(',')} 周）')
+            .join('\n');
+        await showDialog<void>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('无法缩减'),
+            content: Text('以下课程超出第 $weeks 周，请先调整其周次：\n$lines'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('知道了'),
+              ),
+            ],
+          ),
+        );
+        return; // 阻止保存
+      }
+    }
+
     await widget.onSaved(_startDay, weeks);
     if (mounted) Navigator.pop(context);
   }
