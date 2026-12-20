@@ -1,7 +1,7 @@
 name: star_course
 description: "A new Flutter project."
 publish_to: 'none'
-version: 0.1.0+1
+version: 1.0.0+1
 
 environment:
   sdk: ^3.14.0
@@ -13,13 +13,29 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
+  # 注：sqlite3_flutter_libs 已由 drift_flutter 传递引入，无需显式声明
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^6.0.0
+  flutter_launcher_icons: ^0.14.0
   drift_dev: ^2.35.3
   build_runner: ^2.17.1
 
 flutter:
   uses-material-design: true
+
+# 构建期生成启动图标（dev 工具，不进 APK）：
+#   flutter pub get && dart run flutter_launcher_icons
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/icon/app_icon.png"
+  background_color: "#183168"   # 透明处填充深蓝底
+  remove_alpha_android: true    # 用上面颜色去掉透明通道
+
+# 让 sqlite3 使用 sqlite3_flutter_libs 随包附带的原生库，绕开 github 下载。
+hooks:
+  user_defines:
+    sqlite3:
+      source: system

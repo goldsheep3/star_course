@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "com.example.star_course"
-    compileSdk = flutter.compileSdkVersion
+    compileSdk = 36   // 覆盖 flutter.compileSdkVersion：lifecycle 插件要求 API 36
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
@@ -15,8 +15,8 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.star_course"
+        // 自有包名（App 身份）。namespace 仍为 com.example.star_course，二者可不同，不影响构建。
+        applicationId = "cn.ciane.star_course"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
