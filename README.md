@@ -4,6 +4,8 @@
 
 一款使用 Flutter 开发的跨平台课程表应用，支持本地 SQLite 持久化、周视图课表管理、作息与学期自定义，以及 JSON 备份导入导出。
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 ## 功能特性
 
 - **周视图课表**：网格化课程表布局，固定周次表头，支持显示日期与作息时间、切换周次及当周高亮。
