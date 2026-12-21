@@ -13,7 +13,7 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
-  # 注：sqlite3_flutter_libs 已由 drift_flutter 传递引入，无需显式声明
+  # Android 由 sqlite3 3.x 默认构建钩子打包原生库。
 
 dev_dependencies:
   flutter_test:
@@ -33,9 +33,3 @@ flutter_launcher_icons:
   image_path: "assets/icon/app_icon.png"
   background_color: "#183168"   # 透明处填充深蓝底
   remove_alpha_android: true    # 用上面颜色去掉透明通道
-
-# 让 sqlite3 使用 sqlite3_flutter_libs 随包附带的原生库，绕开 github 下载。
-hooks:
-  user_defines:
-    sqlite3:
-      source: system

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import '../data/db.dart';
+import '../data/period_times.dart';
 import '../data/store.dart';
 import '../data/course.dart';
 
@@ -39,8 +40,9 @@ int _parseMin(String t) {
   final p = t.split(':');
   return (int.tryParse(p[0]) ?? 0) * 60 + (int.tryParse(p[1]) ?? 0);
 }
-String _fmt(int m) =>
-    '${(m ~/ 60).toString().padLeft(2, '0')}:${(m % 60).toString().padLeft(2, '0')}';
+String? validatePeriodTimes(List<PeriodDraft> periods) => validatePeriodRanges([
+  for (final p in periods) (startMin: p.startMin, endMin: p.endMin),
+]);
 
 class _PeriodsEditorPageState extends State<PeriodsEditorPage> {
   static const _sections = ['morning', 'afternoon', 'evening'];
@@ -161,6 +163,24 @@ class _PeriodsEditorPageState extends State<PeriodsEditorPage> {
 
   // ===== 保存 =====
   Future<void> _save() async {
+    final error = validatePeriodTimes(_draft);
+    if (error != null) {
+      await showDialog<void>(
+        context: context,
+        builder: (ctx) => AlertDialog(
+          title: const Text('无法保存'),
+          content: Text(error),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('返回修改'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
+
     final newTotal = _draft.length;
 
     // a. 越界硬性阻止：有课程引用了将被砍掉的节次
@@ -217,8 +237,8 @@ class _PeriodsEditorPageState extends State<PeriodsEditorPage> {
       for (var i = 0; i < _draft.length; i++)
         PeriodRow(
           idx: i + 1,
-          startT: _fmt(_draft[i].startMin),
-          endT: _fmt(_draft[i].endMin),
+          startT: formatPeriodTime(_draft[i].startMin),
+          endT: formatPeriodTime(_draft[i].endMin),
           section: _draft[i].section,
         ),
     ];
@@ -278,7 +298,7 @@ class _PeriodsEditorPageState extends State<PeriodsEditorPage> {
               width: 56,
               child: Text('第${e.$1 + 1}节', style: theme.textTheme.bodyMedium),
             ),
-            title: Text('${_fmt(e.$2.startMin)} - ${_fmt(e.$2.endMin)}',
+            title: Text('${formatPeriodTime(e.$2.startMin)} - ${formatPeriodTime(e.$2.endMin)}',
                 style: theme.textTheme.bodyLarge),
             trailing: const Icon(Icons.chevron_right),
             onTap: () => _openEdit(e.$1),
@@ -351,7 +371,8 @@ class _PeriodSheetState extends State<_PeriodSheet> {
   void _syncDur() => _durCtrl.text = '${_end - _start}';
 
   Future<void> _pick({required bool isStart}) async {
-    final init = TimeOfDay(hour: (isStart ? _start : _end) ~/ 60, minute: (isStart ? _start : _end) % 60);
+    final minutes = (isStart ? _start : _end).clamp(0, 1439);
+    final init = TimeOfDay(hour: minutes ~/ 60, minute: minutes % 60);
     final picked = await showTimePicker(context: context, initialTime: init);
     if (picked == null || !mounted) return;
     final v = picked.hour * 60 + picked.minute;
@@ -411,13 +432,13 @@ class _PeriodSheetState extends State<_PeriodSheet> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('开始时间'),
-            trailing: Text(_fmt(_start), style: theme.textTheme.titleMedium),
+            trailing: Text(formatPeriodTime(_start), style: theme.textTheme.titleMedium),
             onTap: () => _pick(isStart: true),
           ),
           ListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('结束时间'),
-            trailing: Text(_fmt(_end), style: theme.textTheme.titleMedium),
+            trailing: Text(formatPeriodTime(_end), style: theme.textTheme.titleMedium),
             onTap: () => _pick(isStart: false),
           ),
           TextField(

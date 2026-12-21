@@ -1,5 +1,5 @@
 import 'dart:convert';
-import 'dart:io';
+import '../data/backup_file.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import '../data/backup.dart';
@@ -16,6 +16,7 @@ class SettingsPage extends StatefulWidget {
 
 class _SettingsPageState extends State<SettingsPage> {
   bool _loading = true;
+  bool _exporting = false;
 
   @override
   void initState() {
@@ -82,9 +83,9 @@ class _SettingsPageState extends State<SettingsPage> {
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.file_upload_outlined),
-                    title: const Text('备份'),
+                    title: Text(_exporting ? '正在导出…' : '备份'),
                     subtitle: const Text('将作息、课程等信息导出为备份文件'),
-                    onTap: _exportBackup,
+                    onTap: _exporting ? null : _exportBackup,
                   ),
                 ),
                 Card(
@@ -207,27 +208,24 @@ class _SettingsPageState extends State<SettingsPage> {
   }
 
   Future<void> _exportBackup() async {
-    final periods = await db.allPeriods();
-    final courses = await db.allCourses();
-    final json = encodeBackup(
-      startDay: ScheduleConfig.startDay,
-      totalWeeks: ScheduleConfig.totalWeeks,
-      periods: periods,
-      courses: courses,
-    );
-    final name = 'star_course_${DateTime.now().toIso8601String().substring(0, 10)}.json';
-    final path = await FilePicker.platform.saveFile(
-      dialogTitle: '导出备份',
-      fileName: name,
-      type: FileType.custom,
-      allowedExtensions: const ['json'],
-    );
-    if (path == null) return; // 取消
+    if (_exporting) return;
+    setState(() => _exporting = true);
     try {
-      await File(path).writeAsString(json);
-      if (mounted) _toast('已导出：$path');
+      final periods = await db.allPeriods();
+      final courses = await db.allCourses();
+      if (!mounted) return;
+      final json = encodeBackup(
+        startDay: ScheduleConfig.startDay,
+        totalWeeks: ScheduleConfig.totalWeeks,
+        periods: periods,
+        courses: courses,
+      );
+      final path = await saveBackupFile(json);
+      if (mounted && path != null) _toast('已导出：$path');
     } catch (e) {
       if (mounted) await _showError('导出失败', '$e');
+    } finally {
+      if (mounted) setState(() => _exporting = false);
     }
   }
 

@@ -121,7 +121,7 @@ const List<PeriodRow> kDefaultPeriods = [
 
 @DriftDatabase(tables: [Courses, CourseWeeks, Periods, Settings])
 class AppDatabase extends _$AppDatabase {
-  // driftDatabase() 会自动按平台选驱动：Android 用原生，Windows 用 sqlite3_flutter_libs
+  // driftDatabase() 会自动按平台选驱动：原生平台使用 sqlite3 构建钩子提供的库
   AppDatabase() : super(driftDatabase(name: 'star_course'));
 
   @override

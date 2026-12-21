@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'db.dart';
 import 'course.dart';
+import 'period_times.dart';
 
 /// 备份 / 还原的数据交换层（纯逻辑，无 IO / 无新依赖）。
 ///
@@ -108,21 +109,42 @@ ParsedBackup parseBackup(String source) {
   final periods = <PeriodRow>[];
   for (var i = 0; i < rawPeriods.length; i++) {
     final e = rawPeriods[i];
-    if (e is! Map) continue;
+    if (e is! Map) {
+      errors.add('作息第 ${i + 1} 条应为对象。');
+      continue;
+    }
     final m = e.cast<String, dynamic>();
-    final start = (m['start'] ?? '').toString();
-    final end = (m['end'] ?? '').toString();
+    final start = (m['start'] ?? '').toString().trim();
+    final end = (m['end'] ?? '').toString().trim();
+    final index = int.tryParse((m['index'] ?? m['idx'] ?? (i + 1)).toString().trim());
+    if (index == null) {
+      errors.add('作息第 ${i + 1} 条的节次编号须为整数。');
+      continue;
+    }
     periods.add(PeriodRow(
-      idx: _asInt(m['index'] ?? m['idx']) ?? (i + 1),
+      idx: index,
       startT: start,
       endT: end,
       section: (m['section'] ?? 'morning').toString(),
     ));
     if (_mins(start) == null || _mins(end) == null) {
       errors.add('作息第 ${i + 1} 条时间格式非法（应为 HH:mm）：$start-$end');
-    } else if ((_mins(end) ?? 0) <= (_mins(start) ?? 0)) {
-      errors.add('作息第 ${i + 1} 条结束须晚于开始：$start-$end');
     }
+  }
+  // 数据库按节次读取，允许 JSON 数组乱序，但编号必须从 1 连续排列。
+  periods.sort((a, b) => a.idx.compareTo(b.idx));
+  for (var i = 0; i < periods.length; i++) {
+    if (periods[i].idx != i + 1) {
+      errors.add('作息节次须从 1 连续编号且不能重复，应为第${i + 1}节，实际为第${periods[i].idx}节。');
+      break;
+    }
+  }
+  if (errors.isEmpty) {
+    final error = validatePeriodRanges([
+      for (final p in periods)
+        (startMin: _mins(p.startT)!, endMin: _mins(p.endT)!),
+    ]);
+    if (error != null) errors.add(error);
   }
   final periodCount = periods.length;
 
@@ -146,7 +168,7 @@ ParsedBackup parseBackup(String source) {
       final weeks = _asIntList(c['weeks']);
       final loc = _locationToString(c['location']);
       final teacher = (c['teacher'] ?? _teacherFromCourse(c)).toString();
-      final color = _parseColor(c['color']) ?? kDefaultCourseColor;
+      final color = _parseColor(c['color']) ?? _presetColor(name);
       _validateSlot(errors, name, _asInt(c['day']), startSection, count, weeks,
           periodCount, totalWeeks);
       courses.add(Course(
@@ -185,7 +207,7 @@ void _buildFromSession(
   final weeks = _asIntList(s['weeks']);
   final loc = _locationToString(s['location']);
   final teacher = _teacherForSession(courseObj, s);
-  final color = _parseColor(s['color'] ?? courseObj['color']) ?? kDefaultCourseColor;
+  final color = _parseColor(s['color']) ?? _parseColor(courseObj['color']) ?? _presetColor(name);
 
   int start = 0, count = 0;
   if (periodIdx.isEmpty) {
@@ -309,12 +331,21 @@ String _teacherFromCourse(Map<String, dynamic> courseObj) {
   return names.join('、');
 }
 
+/// 固定的 32 位 FNV-1a，使同名课程在不同设备和导入批次中配色一致。
+int _presetColor(String name) {
+  var hash = 0x811c9dc5;
+  for (final byte in utf8.encode(name.trim())) {
+    hash = ((hash ^ byte) * 0x01000193) & 0xffffffff;
+  }
+  return kCourseColors[hash % kCourseColors.length];
+}
+
 // 颜色：'E6F4FF' / '#FFE6F4FF' / int → ARGB int
 int? _parseColor(Object? v) {
   if (v is int) return v;
   if (v is String) {
     final s = v.replaceAll('#', '').trim();
-    if (s.length == 6) return 0xFF000000 | (int.tryParse(s, radix: 16) ?? 0);
+    if (s.length == 6) return int.tryParse('FF$s', radix: 16);
     if (s.length == 8) return int.tryParse(s, radix: 16);
   }
   return null;

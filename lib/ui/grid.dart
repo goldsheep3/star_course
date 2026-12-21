@@ -398,7 +398,7 @@ class _GridBody extends StatelessWidget {
             ).deflate(ScheduleConfig.cardInset);
 
             final bg = Color(course.color);
-            final ink = const Color(ScheduleConfig.cardInk);
+
 
             return Positioned.fromRect(
               rect: rect,
@@ -410,34 +410,10 @@ class _GridBody extends StatelessWidget {
                   onTap: () => onTapCourse(course),
                   child: Padding(
                     padding: const EdgeInsets.all(5),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // 能够避免小课程卡的溢出问题
-                        Flexible(
-                          child: Text(
-                            course.name,
-                            maxLines: 3,
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context)
-                              .textTheme
-                              .labelSmall
-                              ?.copyWith(fontWeight: FontWeight.w700, color: ink)
-                          )
-                        ),
-                        const SizedBox(height: 2),
-                        Text(
-                          _shortLocation(course.location),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(color: ink)
-                        )
-                      ]
-                    )
-                  )
-                )
-              )
+                    child: CourseCardText(course: course),
+                  ),
+                ),
+              ),
             );
           }),
         ],
@@ -539,6 +515,46 @@ class _GridPainter extends CustomPainter {
       oldDelegate.lineColor != lineColor ||
       oldDelegate.cellW != cellW ||
       oldDelegate.todayCol != todayCol;
+}
+
+class CourseCardText extends StatelessWidget {
+  const CourseCardText({super.key, required this.course});
+
+  final Course course;
+
+  @override
+  Widget build(BuildContext context) {
+    final location = _shortLocation(course.location.trim()).trim();
+    final teacher = course.teacher.trim();
+    final style = Theme.of(context).textTheme.labelSmall?.copyWith(
+      color: const Color(ScheduleConfig.cardInk),
+      height: 1.2,
+    );
+
+    Widget field(String value, {bool bold = false}) => Flexible(
+      child: Text(
+        value,
+        maxLines: 3,
+        overflow: TextOverflow.ellipsis,
+        style: bold ? style?.copyWith(fontWeight: FontWeight.w700) : style,
+      ),
+    );
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        field(course.name, bold: true),
+        if (location.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          field(location.startsWith('@') ? location : '@$location'),
+        ],
+        if (teacher.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          field(teacher),
+        ],
+      ],
+    );
+  }
 }
 
 String _shortLocation(String location) {
